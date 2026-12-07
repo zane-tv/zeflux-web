@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Copy, Download, ExternalLink, Monitor, Terminal } from 'lucide-react';
+import { Check, Copy, Download, ExternalLink, Terminal } from 'lucide-react';
 import type { DetectedPlatform } from '../data/usePlatform';
 import type { ReleaseInfo } from '../data/useReleaseInfo';
 import type { PlatformId } from '../data/zefluxData';
@@ -13,6 +13,55 @@ interface DownloadSectionProps {
   platform: DetectedPlatform;
   release: ReleaseInfo;
   t: TranslationSchema;
+}
+
+function PlatformIcon({ id }: { id: PlatformId }) {
+  if (id === 'macos') {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        className="h-[19px] w-[19px]"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83ZM15.97 6.33c.68-.83 1.14-1.98 1.01-3.13-.98.04-2.17.65-2.87 1.48-.63.73-1.18 1.9-1.03 3.02 1.1.08 2.21-.55 2.89-1.37Z" />
+      </svg>
+    );
+  }
+
+  if (id === 'windows') {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        className="h-[17px] w-[17px]"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <rect x="3" y="3" width="8.2" height="8.2" rx="1.1" />
+        <rect x="12.8" y="3" width="8.2" height="8.2" rx="1.1" />
+        <rect x="3" y="12.8" width="8.2" height="8.2" rx="1.1" />
+        <rect x="12.8" y="12.8" width="8.2" height="8.2" rx="1.1" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="h-[19px] w-[19px]"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      {/* Clean geometric Tux silhouette with evenodd belly, eyes & beak */}
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M12 2.4c-2.45 0-4.1 1.85-4.1 4.45 0 1.05.28 1.95.62 2.65-1.52 1.55-2.87 3.85-3.12 6.05-.14 1.25.7 2.15 1.8 2.35.62 1.1 2.3 1.7 4.8 1.7s4.18-.6 4.8-1.7c1.1-.2 1.94-1.1 1.8-2.35-.25-2.2-1.6-4.5-3.12-6.05.34-.7.62-1.6.62-2.65 0-2.6-1.65-4.45-4.1-4.45Zm0 7.7c-2.05 0-3.55 1.95-3.55 4.35 0 2.35 1.5 3.75 3.55 3.75s3.55-1.4 3.55-3.75c0-2.4-1.5-4.35-3.55-4.35Zm-1.45-3.65a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm2.9 0a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM10.45 7.45h3.1L12 9.1l-1.55-1.65Z"
+      />
+      <rect x="6.8" y="19.7" width="4.4" height="1.9" rx="0.95" />
+      <rect x="12.8" y="19.7" width="4.4" height="1.9" rx="0.95" />
+    </svg>
+  );
 }
 
 export function DownloadSection({ platform, release, t }: DownloadSectionProps) {
@@ -96,26 +145,25 @@ export function DownloadSection({ platform, release, t }: DownloadSectionProps) 
               >
                 <div className="flex h-full flex-col justify-between gap-6">
                   <div>
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-2.5">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--btn-ghost-bg)] text-[var(--ink)]">
-                          <Monitor className="h-4.5 w-4.5" aria-hidden="true" />
-                        </div>
-                        <div>
-                          <h3 className="m-0 text-[19px] font-semibold tracking-[-0.02em] text-[var(--ink)]">
+                    <div className="flex items-start gap-3">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--btn-ghost-bg)] text-[var(--ink)]">
+                        <PlatformIcon id={card.id} />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <h3 className="m-0 text-[19px] leading-tight font-semibold tracking-[-0.02em] text-[var(--ink)]">
                             {card.copy.name}
                           </h3>
-                          <p className="font-mono-tech m-0 mt-0.5 text-[11px] text-[var(--ink-muted)]">
-                            {card.copy.subtitle}
-                          </p>
+                          {isDetected && (
+                            <span className="font-mono-tech shrink-0 whitespace-nowrap rounded-full border border-[var(--border-accent)] bg-[var(--ember-soft)] px-2.5 py-0.5 text-[10px] font-semibold text-[var(--ink)]">
+                              {t.download.detectedBadge}
+                            </span>
+                          )}
                         </div>
+                        <p className="font-mono-tech m-0 mt-1 truncate text-[11px] text-[var(--ink-muted)]">
+                          {card.copy.subtitle}
+                        </p>
                       </div>
-
-                      {isDetected && (
-                        <span className="font-mono-tech shrink-0 rounded-full border border-[var(--border-accent)] bg-[var(--ember-soft)] px-2.5 py-1 text-[10px] font-semibold text-[var(--ink)]">
-                          {t.download.detectedBadge}
-                        </span>
-                      )}
                     </div>
 
                     {/* Primary & Secondary Binary Buttons */}
