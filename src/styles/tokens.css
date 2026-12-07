@@ -1,0 +1,175 @@
+:root {
+  --font-display: 'Instrument Serif', 'Newsreader', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Brand signature chromatic aperture stops */
+  --ember: #ff4704;
+  --ember-soft: rgba(255, 71, 4, 0.16);
+  --ember-glow: rgba(255, 71, 4, 0.34);
+  --rose: #ff3d8b;
+  --cobalt: #0447ff;
+  --cyan: #38bdf8;
+  --mint: #10b981;
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-pill: 9999px;
+
+  --container-max: 1320px;
+}
+
+/* Unified Vietnamese editorial italic serif with full diacritic support */
+html[lang='vi'] {
+  --font-display: 'Newsreader', Georgia, serif;
+}
+
+/* ==========================================================================
+   ATMOSPHERE 1: OBSIDIAN CINEMA (Default — Velvet Charcoal + Hairline Craft)
+   ========================================================================== */
+:root,
+[data-atmosphere='obsidian'] {
+  color-scheme: dark;
+  --bg: #090a0c;
+  --bg-elevated: #111317;
+  --bg-subtle: #16191f;
+  --bg-glass: rgba(13, 15, 19, 0.72);
+  --bg-glass-strong: rgba(15, 17, 22, 0.88);
+  --bg-card: rgba(17, 19, 24, 0.86);
+  --bg-card-hover: rgba(23, 26, 33, 0.94);
+
+  --ink: #f5f3ee;
+  --ink-secondary: #b4b2aa;
+  --ink-muted: #7b7a74;
+  --ink-inverse: #090a0c;
+
+  --border: rgba(255, 255, 255, 0.085);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --border-accent: rgba(255, 71, 4, 0.42);
+  --specular: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+
+  --accent: #ff4704;
+  --accent-hover: #ff5c21;
+  --accent-fg: #ffffff;
+  --accent-secondary: #ff3d8b;
+  --accent-tertiary: #38bdf8;
+  --status-ok: #34d399;
+  --status-ok-bg: rgba(16, 185, 129, 0.14);
+  --status-ok-border: rgba(52, 211, 153, 0.35);
+
+  --btn-primary-bg: #f5f3ee;
+  --btn-primary-fg: #090a0c;
+  --btn-primary-hover: #ffffff;
+  --btn-ghost-bg: rgba(255, 255, 255, 0.05);
+  --btn-ghost-hover: rgba(255, 255, 255, 0.1);
+
+  --spotlight: rgba(255, 102, 46, 0.13);
+  --card-spotlight: rgba(255, 255, 255, 0.09);
+  --shadow-stage: 0 36px 100px -24px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --shadow-card: 0 18px 44px -22px rgba(0, 0, 0, 0.72);
+  --hero-scrim-top: linear-gradient(180deg, rgba(9, 10, 12, 0.72) 0%, rgba(9, 10, 12, 0.12) 38%, rgba(9, 10, 12, 0.84) 100%);
+  --atmosphere-backdrop: radial-gradient(900px 520px at 18% -10%, rgba(255, 71, 4, 0.08), transparent 65%),
+    radial-gradient(760px 460px at 86% 6%, rgba(56, 189, 248, 0.055), transparent 62%);
+}
+
+/* ==========================================================================
+   ATMOSPHERE 2: DARK GLASS (Smoked Vibrancy + 4-Layer Cinematic Lighting)
+   ========================================================================== */
+[data-atmosphere='dark-glass'] {
+  color-scheme: dark;
+  --bg: #0c0f16;
+  --bg-elevated: rgba(18, 24, 36, 0.64);
+  --bg-subtle: rgba(26, 34, 51, 0.56);
+  --bg-glass: rgba(15, 21, 33, 0.58);
+  --bg-glass-strong: rgba(16, 23, 37, 0.78);
+  --bg-card: rgba(20, 27, 42, 0.54);
+  --bg-card-hover: rgba(28, 37, 57, 0.68);
+
+  --ink: #f3f6fc;
+  --ink-secondary: #b4c0d4;
+  --ink-muted: #7c8aa3;
+  --ink-inverse: #0c0f16;
+
+  --border: rgba(186, 212, 255, 0.14);
+  --border-strong: rgba(214, 231, 255, 0.25);
+  --border-accent: rgba(255, 92, 33, 0.5);
+  --specular: inset 0 1px 0 rgba(255, 255, 255, 0.17), inset 0 0 28px rgba(125, 178, 255, 0.04);
+
+  --accent: #ff571a;
+  --accent-hover: #ff6e38;
+  --accent-fg: #ffffff;
+  --accent-secondary: #ff4f94;
+  --accent-tertiary: #60a5fa;
+  --status-ok: #34d399;
+  --status-ok-bg: rgba(16, 185, 129, 0.16);
+  --status-ok-border: rgba(52, 211, 153, 0.38);
+
+  --btn-primary-bg: #ff571a;
+  --btn-primary-fg: #ffffff;
+  --btn-primary-hover: #ff6b35;
+  --btn-ghost-bg: rgba(180, 208, 255, 0.08);
+  --btn-ghost-hover: rgba(180, 208, 255, 0.15);
+
+  --spotlight: rgba(96, 165, 250, 0.15);
+  --card-spotlight: rgba(190, 220, 255, 0.13);
+  --shadow-stage: 0 40px 110px -24px rgba(3, 8, 20, 0.88), 0 0 0 1px rgba(190, 220, 255, 0.18);
+  --shadow-card: 0 22px 52px -24px rgba(3, 8, 20, 0.78);
+  --hero-scrim-top: linear-gradient(180deg, rgba(12, 15, 22, 0.65) 0%, rgba(12, 15, 22, 0.14) 40%, rgba(12, 15, 22, 0.84) 100%);
+  /* 4-layer overhead & corner cinematic vibrancy glow */
+  --atmosphere-backdrop: radial-gradient(960px 540px at 12% -8%, rgba(255, 71, 4, 0.15), transparent 60%),
+    radial-gradient(880px 560px at 90% 2%, rgba(56, 189, 248, 0.16), transparent 62%),
+    radial-gradient(760px 480px at 50% 42%, rgba(4, 71, 255, 0.1), transparent 68%),
+    radial-gradient(740px 460px at 84% 94%, rgba(255, 61, 139, 0.11), transparent 66%);
+}
+
+/* ==========================================================================
+   ATMOSPHERE 3: EDITORIAL LIGHT (Warm Eggshell Paper + Crisp Charcoal Ink)
+   ========================================================================== */
+[data-atmosphere='light'] {
+  color-scheme: light;
+  --bg: #f6f4ef;
+  --bg-elevated: #ffffff;
+  --bg-subtle: #edeae2;
+  --bg-glass: rgba(246, 244, 239, 0.76);
+  --bg-glass-strong: rgba(255, 255, 255, 0.9);
+  --bg-card: rgba(255, 255, 255, 0.86);
+  --bg-card-hover: rgba(255, 255, 255, 0.98);
+
+  --ink: #111214;
+  --ink-secondary: #484742;
+  --ink-muted: #6c6a63;
+  --ink-inverse: #f6f4ef;
+
+  --border: rgba(17, 18, 20, 0.1);
+  --border-strong: rgba(17, 18, 20, 0.2);
+  --border-accent: rgba(255, 71, 4, 0.42);
+  --specular: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+
+  --accent: #e03c00;
+  --accent-hover: #ff4704;
+  --accent-fg: #ffffff;
+  --accent-secondary: #d82972;
+  --accent-tertiary: #0447ff;
+  --status-ok: #047857;
+  --status-ok-bg: rgba(4, 120, 87, 0.1);
+  --status-ok-border: rgba(4, 120, 87, 0.28);
+
+  --btn-primary-bg: #111214;
+  --btn-primary-fg: #f6f4ef;
+  --btn-primary-hover: #24262b;
+  --btn-ghost-bg: rgba(17, 18, 20, 0.05);
+  --btn-ghost-hover: rgba(17, 18, 20, 0.1);
+
+  --spotlight: rgba(255, 71, 4, 0.085);
+  --card-spotlight: rgba(17, 18, 20, 0.055);
+  --shadow-stage: 0 32px 84px -28px rgba(17, 18, 20, 0.22), 0 0 0 1px rgba(17, 18, 20, 0.1);
+  --shadow-card: 0 14px 36px -22px rgba(17, 18, 20, 0.14);
+  --hero-scrim-top: linear-gradient(180deg, rgba(246, 244, 239, 0.72) 0%, rgba(246, 244, 239, 0.18) 42%, rgba(246, 244, 239, 0.86) 100%);
+  --atmosphere-backdrop: radial-gradient(880px 500px at 14% -6%, rgba(255, 71, 4, 0.07), transparent 64%),
+    radial-gradient(760px 480px at 88% 8%, rgba(4, 71, 255, 0.055), transparent 64%);
+}

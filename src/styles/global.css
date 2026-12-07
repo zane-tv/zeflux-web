@@ -1,0 +1,421 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100svh;
+    background-color: var(--bg);
+    color: var(--ink);
+    overflow-x: clip;
+    transition: background-color 420ms var(--ease-expo), color 320ms var(--ease-expo);
+  }
+
+  ::selection {
+    background-color: rgba(255, 71, 4, 0.28);
+    color: var(--ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+}
+
+/* ==========================================================================
+   ATMOSPHERIC SURFACE & LAYOUT UTILITIES
+   ========================================================================== */
+.atmosphere-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image: var(--atmosphere-backdrop);
+  transition: opacity 500ms var(--ease-expo);
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .wrap {
+    padding-inline: 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .wrap {
+    padding-inline: 2.5rem;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Frosted editorial surface */
+.glass-panel {
+  background: var(--bg-glass);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid var(--border);
+  box-shadow: var(--specular);
+  transition: background-color 350ms var(--ease-expo), border-color 300ms var(--ease-expo);
+}
+
+.glass-panel-strong {
+  background: var(--bg-glass-strong);
+  backdrop-filter: blur(28px) saturate(175%);
+  -webkit-backdrop-filter: blur(28px) saturate(175%);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--specular), var(--shadow-card);
+  transition: background-color 350ms var(--ease-expo), border-color 300ms var(--ease-expo);
+}
+
+.studio-card {
+  position: relative;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  box-shadow: var(--specular), var(--shadow-card);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  transition:
+    transform 280ms var(--ease-expo),
+    border-color 280ms var(--ease-expo),
+    background-color 320ms var(--ease-expo),
+    box-shadow 320ms var(--ease-expo);
+}
+
+.studio-card:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-card-hover);
+}
+
+/* Cursor spotlight surface */
+.spotlight-card {
+  --mx: 50%;
+  --my: 50%;
+  overflow: hidden;
+}
+
+.spotlight-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 280ms ease;
+  background: radial-gradient(
+    420px circle at var(--mx) var(--my),
+    var(--card-spotlight),
+    transparent 65%
+  );
+  z-index: 1;
+}
+
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   HERO ENTRANCE & PERPETUAL MOTION KEYFRAMES
+   ========================================================================== */
+@keyframes heroRise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-enter {
+  animation: heroRise 760ms var(--ease-expo) both;
+}
+
+.hero-enter-d1 {
+  animation: heroRise 760ms var(--ease-expo) 90ms both;
+}
+
+.hero-enter-d2 {
+  animation: heroRise 760ms var(--ease-expo) 180ms both;
+}
+
+.hero-enter-d3 {
+  animation: heroRise 760ms var(--ease-expo) 270ms both;
+}
+
+@keyframes marqueeScroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 36s linear infinite;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@keyframes vinylSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-vinyl {
+  animation: vinylSpin 14s linear infinite;
+}
+
+@keyframes slowOrbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-orbit-cw {
+  animation: slowOrbit 22s linear infinite;
+}
+
+.animate-orbit-ccw {
+  animation: slowOrbit 30s linear infinite reverse;
+}
+
+@keyframes soundBar {
+  0%,
+  100% {
+    transform: scaleY(0.28);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.sound-bar-1 {
+  animation: soundBar 0.72s ease-in-out infinite;
+}
+.sound-bar-2 {
+  animation: soundBar 0.56s ease-in-out 0.14s infinite;
+}
+.sound-bar-3 {
+  animation: soundBar 0.84s ease-in-out 0.28s infinite;
+}
+.sound-bar-4 {
+  animation: soundBar 0.62s ease-in-out 0.08s infinite;
+}
+
+@keyframes packetFlow {
+  0% {
+    stroke-dashoffset: 240;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-packet {
+  animation: packetFlow 2.6s linear infinite;
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.84);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(1.24);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.24);
+    opacity: 0;
+  }
+}
+
+.animate-pulse-ring {
+  animation: pulseRing 2.8s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+}
+
+@keyframes hudScrub {
+  0% {
+    width: 16%;
+  }
+  55% {
+    width: 78%;
+  }
+  75% {
+    width: 78%;
+  }
+  100% {
+    width: 16%;
+  }
+}
+
+.animate-hud-scrub {
+  animation: hudScrub 4.2s var(--ease-expo) infinite;
+}
+
+@keyframes rippleClick {
+  0%,
+  38% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  48% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  70% {
+    transform: scale(1.85);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.85);
+    opacity: 0;
+  }
+}
+
+.animate-ripple {
+  animation: rippleClick 4.2s ease-out infinite;
+}
+
+@keyframes auraBreath {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.92;
+  }
+}
+
+.animate-aura {
+  animation: auraBreath 5.2s ease-in-out infinite;
+}
+
+/* Custom range slider for Ambient Soundscape */
+input[type='range'].studio-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--border-strong);
+  outline: none;
+  cursor: pointer;
+}
+
+input[type='range'].studio-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--accent);
+  border: 2px solid var(--bg-elevated);
+  box-shadow: 0 0 0 1px var(--border-accent), 0 4px 12px rgba(255, 71, 4, 0.35);
+  transition: transform 150ms var(--ease-expo);
+}
+
+input[type='range'].studio-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.16);
+}
+
+input[type='range'].studio-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--accent);
+  border: 2px solid var(--bg-elevated);
+  box-shadow: 0 0 0 1px var(--border-accent), 0 4px 12px rgba(255, 71, 4, 0.35);
+}
+
+/* Skip link */
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  padding: 0.625rem 1rem;
+  border-radius: var(--radius-pill);
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: top 180ms ease;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .hero-enter,
+  .hero-enter-d1,
+  .hero-enter-d2,
+  .hero-enter-d3,
+  .marquee-track,
+  .animate-vinyl,
+  .animate-orbit-cw,
+  .animate-orbit-ccw,
+  .sound-bar-1,
+  .sound-bar-2,
+  .sound-bar-3,
+  .sound-bar-4,
+  .animate-packet,
+  .animate-pulse-ring,
+  .animate-hud-scrub,
+  .animate-ripple,
+  .animate-aura {
+    animation: none !important;
+  }
+}
