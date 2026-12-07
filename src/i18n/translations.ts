@@ -124,9 +124,7 @@ export interface TranslationSchema {
     releaseLabel: string;
     allReleases: string;
     sourceCode: string;
-    copied: string;
-    copyCmd: string;
-    runtimeLabel: string;
+    allInOneTag: string;
     gatekeeperNote: string;
     platforms: {
       macos: {
@@ -134,18 +132,21 @@ export interface TranslationSchema {
         subtitle: string;
         primaryLabel: string;
         secondaryLabel: string;
+        bundleDetail: string;
       };
       windows: {
         name: string;
         subtitle: string;
         primaryLabel: string;
         secondaryLabel: string;
+        bundleDetail: string;
       };
       linux: {
         name: string;
         subtitle: string;
         primaryLabel: string;
         secondaryLabel: string;
+        bundleDetail: string;
       };
     };
     footer: {
@@ -194,11 +195,11 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       headlineLine1: 'Cinema & sound,',
       headlineItalic: 'sculpted in motion.',
       headlineLine2: 'Zero browser weight.',
-      lead: 'One whisper-quiet native window for YouTube and YouTube Music across macOS, Windows, and Linux. 118 ms launch, 120 Hz Metal/Vulkan/DX12 shaders, and studio 64-bit audio in a 21 MB binary.',
+      lead: 'One whisper-quiet native window for YouTube and YouTube Music across macOS, Windows, and Linux. 118 ms launch, 120 Hz Metal/Vulkan/DX12 shaders, 64-bit studio audio, and a bundled zero-setup media engine.',
       ctaDownloadFor: 'Download for',
       ctaDownloadGeneric: 'Download Zeflux',
       ctaExploreStudio: 'Open Audio Lab',
-      facts: ['118 ms warm boot', '21 MB native binary', '120 Hz GPU & 64-bit DSP'],
+      facts: ['118 ms warm boot', 'All-in-one · zero setup', '120 Hz GPU & 64-bit DSP'],
       dockLabel: 'Live GPU Stage',
       dockSoundIdle: 'Enable live synth',
       dockSoundLive: 'Live synth active',
@@ -328,7 +329,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       compareRows: [
         { label: 'Active Memory (MiB)', zeflux: '154 MiB', chrome: '1,100 MiB', zefluxPct: 14, chromePct: 100 },
         { label: 'Warm Launch (ms)', zeflux: '118 ms', chrome: '2,200 ms', zefluxPct: 6, chromePct: 100 },
-        { label: 'App Bundle Size (MB)', zeflux: '21 MB', chrome: '340 MB', zefluxPct: 7, chromePct: 100 },
+        { label: 'Core Binary Size (MB)', zeflux: '20.3 MB', chrome: '340 MB', zefluxPct: 6, chromePct: 100 },
         { label: 'Idle CPU Load (%)', zeflux: '0.3%', chrome: '6.5%', zefluxPct: 5, chromePct: 100 },
       ],
       scopeTitle: 'Live 120 Hz Frametime Trace',
@@ -338,14 +339,12 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
     download: {
       eyebrow: 'Cross-Platform Native Releases',
       heading: 'Install Zeflux in seconds.',
-      lead: 'Pre-built LTO native binaries published automatically via GitHub Actions for macOS Apple Silicon & Intel, Windows x64, and Linux x64 with verified SHA-256 checksums.',
+      lead: 'Self-contained all-in-one native packages with ffmpeg, ffprobe, and yt-dlp bundled inside — install once and play immediately with verified SHA-256 checksums.',
       detectedBadge: 'This device',
       releaseLabel: 'Release',
       allReleases: 'All Releases & SHA256SUMS',
       sourceCode: 'View Source on GitHub',
-      copied: 'Copied',
-      copyCmd: 'Copy',
-      runtimeLabel: 'Runtime media tools',
+      allInOneTag: 'All-in-One · Zero Setup',
       gatekeeperNote:
         'macOS note: on first launch of an ad-hoc signed build, right-click Zeflux.app → Open or clear quarantine with xattr -dr com.apple.quarantine /Applications/Zeflux.app.',
       platforms: {
@@ -354,18 +353,21 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
           subtitle: 'macOS 13.0+ · Apple Silicon & Intel',
           primaryLabel: 'Apple Silicon (.dmg)',
           secondaryLabel: 'Intel x86_64 (.dmg)',
+          bundleDetail: 'ffmpeg · ffprobe · yt-dlp in .app',
         },
         windows: {
           name: 'Windows',
           subtitle: 'Windows 10 / 11 · x64 DirectX 12',
           primaryLabel: 'Installer (.exe)',
           secondaryLabel: 'Portable (.zip)',
+          bundleDetail: 'Inno Setup · all media tools bundled',
         },
         linux: {
           name: 'Linux',
           subtitle: 'Ubuntu / Debian / Arch · x64 Vulkan',
           primaryLabel: 'Debian Package (.deb)',
           secondaryLabel: 'Archive (.tar.gz)',
+          bundleDetail: '.deb & .tar.gz · zero extra setup',
         },
       },
       footer: {
@@ -412,11 +414,11 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       headlineLine1: 'Điện ảnh & âm thanh,',
       headlineItalic: 'tạc trong chuyển động.',
       headlineLine2: 'Nhẹ không tì vết.',
-      lead: 'Một cửa sổ native tĩnh lặng cho YouTube và YouTube Music trên macOS, Windows và Linux. Khởi động 118 ms, shader GPU 120 Hz và âm thanh 64-bit chuẩn phòng thu trong tệp 21 MB.',
+      lead: 'Một cửa sổ native tĩnh lặng cho YouTube và YouTube Music trên macOS, Windows và Linux. Khởi động 118 ms, shader GPU 120 Hz, âm thanh 64-bit và công cụ media tích hợp sẵn — mở là chạy.',
       ctaDownloadFor: 'Tải về cho',
       ctaDownloadGeneric: 'Tải Zeflux',
       ctaExploreStudio: 'Mở Phòng Âm Thanh',
-      facts: ['Khởi động nóng 118 ms', 'Tệp native chỉ 21 MB', 'GPU 120 Hz & DSP 64-bit'],
+      facts: ['Khởi động nóng 118 ms', 'Trọn gói · không cần cài thêm', 'GPU 120 Hz & DSP 64-bit'],
       dockLabel: 'Sân Khấu GPU Sống',
       dockSoundIdle: 'Bật âm thanh thử',
       dockSoundLive: 'Đang phát synth sống',
@@ -546,7 +548,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       compareRows: [
         { label: 'Bộ nhớ hoạt động (MiB)', zeflux: '154 MiB', chrome: '1,100 MiB', zefluxPct: 14, chromePct: 100 },
         { label: 'Khởi động nóng (ms)', zeflux: '118 ms', chrome: '2,200 ms', zefluxPct: 6, chromePct: 100 },
-        { label: 'Dung lượng gói cài (MB)', zeflux: '21 MB', chrome: '340 MB', zefluxPct: 7, chromePct: 100 },
+        { label: 'Tệp thực thi lõi (MB)', zeflux: '20.3 MB', chrome: '340 MB', zefluxPct: 6, chromePct: 100 },
         { label: 'CPU khi nghỉ (%)', zeflux: '0.3%', chrome: '6.5%', zefluxPct: 5, chromePct: 100 },
       ],
       scopeTitle: 'Biểu Đồ Thời Gian Khung 120 Hz',
@@ -556,14 +558,12 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
     download: {
       eyebrow: 'Bản Phát Hành Native Đa Nền Tảng',
       heading: 'Cài đặt Zeflux trong vài giây.',
-      lead: 'Bản dựng native tối ưu LTO được đóng gói tự động qua GitHub Actions cho macOS Apple Silicon & Intel, Windows x64 và Linux x64 kèm bảng băm kiểm chứng SHA-256.',
+      lead: 'Các gói native trọn gói đã tích hợp sẵn ffmpeg, ffprobe và yt-dlp bên trong — tải về, mở lên và thưởng thức ngay cùng mã kiểm chứng SHA-256.',
       detectedBadge: 'Thiết bị này',
       releaseLabel: 'Phiên bản',
       allReleases: 'Tất cả bản phát hành & SHA256SUMS',
       sourceCode: 'Xem mã nguồn trên GitHub',
-      copied: 'Đã sao chép',
-      copyCmd: 'Sao chép',
-      runtimeLabel: 'Công cụ media đi kèm',
+      allInOneTag: 'Trọn Gói · Mở Là Chạy',
       gatekeeperNote:
         'Lưu ý macOS: lần mở đầu tiên với bản ký ad-hoc, nhấn chuột phải Zeflux.app → Mở, hoặc chạy xattr -dr com.apple.quarantine /Applications/Zeflux.app.',
       platforms: {
@@ -572,18 +572,21 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
           subtitle: 'macOS 13.0+ · Apple Silicon & Intel',
           primaryLabel: 'Apple Silicon (.dmg)',
           secondaryLabel: 'Intel x86_64 (.dmg)',
+          bundleDetail: 'Gói sẵn ffmpeg · ffprobe · yt-dlp',
         },
         windows: {
           name: 'Windows',
           subtitle: 'Windows 10 / 11 · x64 DirectX 12',
           primaryLabel: 'Trình cài đặt (.exe)',
           secondaryLabel: 'Bản di động (.zip)',
+          bundleDetail: 'Inno Setup · tích hợp sẵn media',
         },
         linux: {
           name: 'Linux',
           subtitle: 'Ubuntu / Debian / Arch · x64 Vulkan',
           primaryLabel: 'Gói Debian (.deb)',
           secondaryLabel: 'Gói nén (.tar.gz)',
+          bundleDetail: '.deb & .tar.gz · không cần cài thêm',
         },
       },
       footer: {

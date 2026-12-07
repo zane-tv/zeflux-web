@@ -83,26 +83,6 @@ export const SHOWCASE_MEDIA: ShowcaseMediaMeta[] = [
 
 export type PlatformId = 'macos' | 'windows' | 'linux';
 
-export interface PlatformSetupInfo {
-  id: PlatformId;
-  runtimeCommand: string;
-}
-
-export const PLATFORM_COMMANDS: Record<PlatformId, PlatformSetupInfo> = {
-  macos: {
-    id: 'macos',
-    runtimeCommand: 'brew install ffmpeg yt-dlp',
-  },
-  windows: {
-    id: 'windows',
-    runtimeCommand: 'winget install Gyan.FFmpeg yt-dlp.yt-dlp',
-  },
-  linux: {
-    id: 'linux',
-    runtimeCommand: 'sudo apt install ffmpeg yt-dlp',
-  },
-};
-
 export function assetUrl(relativePath: string): string {
   const base = import.meta.env.BASE_URL || '/';
   const normalizedBase = base.endsWith('/') ? base : `${base}/`;

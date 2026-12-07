@@ -1,9 +1,8 @@
-import { useState } from 'react';
-import { Check, Copy, Download, ExternalLink, Terminal } from 'lucide-react';
+import { Download, ExternalLink } from 'lucide-react';
 import type { DetectedPlatform } from '../data/usePlatform';
 import type { ReleaseInfo } from '../data/useReleaseInfo';
 import type { PlatformId } from '../data/zefluxData';
-import { PLATFORM_COMMANDS, REPO_URL } from '../data/zefluxData';
+import { REPO_URL } from '../data/zefluxData';
 import type { TranslationSchema } from '../i18n/translations';
 import { SpotlightCard } from '../components/SpotlightCard';
 import { MagneticButton } from '../components/MagneticButton';
@@ -65,45 +64,29 @@ function PlatformIcon({ id }: { id: PlatformId }) {
 }
 
 export function DownloadSection({ platform, release, t }: DownloadSectionProps) {
-  const [copiedId, setCopiedId] = useState<PlatformId | null>(null);
-
-  const handleCopy = async (id: PlatformId, cmd: string) => {
-    try {
-      await navigator.clipboard.writeText(cmd);
-      setCopiedId(id);
-      window.setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 2000);
-    } catch {
-      // Clipboard API unavailable in restricted context
-    }
-  };
-
   const cards: {
     id: PlatformId;
     primaryUrl: string;
     secondaryUrl: string;
     copy: TranslationSchema['download']['platforms']['macos'];
-    cmd: string;
   }[] = [
     {
       id: 'macos',
       primaryUrl: release.assets.macArm64,
       secondaryUrl: release.assets.macIntel,
       copy: t.download.platforms.macos,
-      cmd: PLATFORM_COMMANDS.macos.runtimeCommand,
     },
     {
       id: 'windows',
       primaryUrl: release.assets.winExe,
       secondaryUrl: release.assets.winZip,
       copy: t.download.platforms.windows,
-      cmd: PLATFORM_COMMANDS.windows.runtimeCommand,
     },
     {
       id: 'linux',
       primaryUrl: release.assets.linuxDeb,
       secondaryUrl: release.assets.linuxTar,
       copy: t.download.platforms.linux,
-      cmd: PLATFORM_COMMANDS.linux.runtimeCommand,
     },
   ];
 
@@ -134,7 +117,6 @@ export function DownloadSection({ platform, release, t }: DownloadSectionProps) 
         <div className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-3">
           {cards.map((card) => {
             const isDetected = platform.os === card.id;
-            const isCopied = copiedId === card.id;
 
             return (
               <SpotlightCard
@@ -190,35 +172,20 @@ export function DownloadSection({ platform, release, t }: DownloadSectionProps) 
                     </div>
                   </div>
 
-                  {/* One-click copy runtime ffmpeg / yt-dlp command */}
+                  {/* All-in-One · Zero Setup Bundled Media Strip */}
                   <div className="border-t border-[var(--border)] pt-4">
-                    <div className="mb-2 flex items-center justify-between">
-                      <span className="font-mono-tech flex items-center gap-1.5 text-[10.5px] tracking-[0.08em] text-[var(--ink-muted)] uppercase">
-                        <Terminal className="h-3 w-3 text-[var(--accent)]" aria-hidden="true" />
-                        {t.download.runtimeLabel}
+                    <div className="flex items-center gap-2">
+                      <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--status-ok)] opacity-60" />
+                        <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--status-ok)]" />
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => handleCopy(card.id, card.cmd)}
-                        aria-label={`${t.download.copyCmd} ${card.copy.name} command`}
-                        className="font-mono-tech inline-flex min-h-[30px] items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--btn-ghost-bg)] px-2.5 text-[10.5px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
-                      >
-                        {isCopied ? (
-                          <>
-                            <Check className="h-3 w-3 text-[var(--status-ok)]" aria-hidden="true" />
-                            <span className="text-[var(--status-ok)]">{t.download.copied}</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="h-3 w-3" aria-hidden="true" />
-                            <span>{t.download.copyCmd}</span>
-                          </>
-                        )}
-                      </button>
+                      <span className="font-mono-tech text-[10.5px] font-semibold tracking-[0.08em] text-[var(--status-ok)] uppercase">
+                        {t.download.allInOneTag}
+                      </span>
                     </div>
-                    <pre className="font-mono-tech m-0 overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--bg-subtle)]/80 px-3 py-2.5 text-[11.5px] text-[var(--ink)]">
-                      <code>{card.cmd}</code>
-                    </pre>
+                    <p className="font-mono-tech m-0 mt-1.5 truncate text-[10.5px] leading-[1.45] text-[var(--ink-secondary)]">
+                      {card.copy.bundleDetail}
+                    </p>
                   </div>
                 </div>
               </SpotlightCard>
