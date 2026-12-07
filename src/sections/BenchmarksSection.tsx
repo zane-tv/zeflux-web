@@ -62,8 +62,8 @@ export function BenchmarksSection({ atmosphere, t }: BenchmarksSectionProps) {
     return () => io.disconnect();
   }, []);
 
-  const startupCount = useAnimatedCount(118.2, inView, 1);
-  const memCount = useAnimatedCount(154, inView, 0);
+  const startupCount = useAnimatedCount(342.5, inView, 1);
+  const memCount = useAnimatedCount(288, inView, 0);
   const cpuCount = useAnimatedCount(0.3, inView, 1);
   const fpsHigh = useAnimatedCount(344, inView, 0);
 
@@ -217,7 +217,7 @@ export function BenchmarksSection({ atmosphere, t }: BenchmarksSectionProps) {
       ...t.benchmarks.cards.startup,
     },
     {
-      value: `${memCount} MiB`,
+      value: `${memCount} MB`,
       accent: 'var(--accent-tertiary)',
       ...t.benchmarks.cards.memory,
     },

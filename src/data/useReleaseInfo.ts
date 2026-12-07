@@ -97,7 +97,7 @@ export function useReleaseInfo(): ReleaseInfo {
           },
         });
       } catch {
-        // Silent graceful fallback to v0.3.0 links when offline or rate-limited
+        // Silent graceful fallback to v0.6.0 links when offline or rate-limited
       }
     }
 
