@@ -625,28 +625,36 @@ export function PulseCanvas({
     };
     mq.addEventListener('change', onMqChange);
 
+    const coarseMq = window.matchMedia('(pointer: coarse)');
+    const computeIsMobile = () => coarseMq.matches || window.innerWidth < 768;
+    let isMobile = computeIsMobile();
+
     let cssW = Math.max(canvas.clientWidth, 1);
     let cssH = Math.max(canvas.clientHeight, 1);
     const resize = () => {
+      isMobile = computeIsMobile();
       const rect = canvas.getBoundingClientRect();
       cssW = Math.max(rect.width, 1);
       cssH = Math.max(rect.height, 1);
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(cssW * dpr);
-      canvas.height = Math.round(cssH * dpr);
+      const maxDpr = isMobile ? 1.25 : 2;
+      const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+      canvas.width = Math.max(Math.floor(cssW * dpr), 1);
+      canvas.height = Math.max(Math.floor(cssH * dpr), 1);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     resize();
 
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
+    coarseMq.addEventListener('change', resize);
+    window.addEventListener('resize', resize, { passive: true });
 
     let targetMX = 0;
     let targetMY = 0;
     let mouseX = 0;
     let mouseY = 0;
     const onPointerMove = (e: PointerEvent) => {
-      if (!interactive) return;
+      if (!interactive || isMobile || e.pointerType === 'touch') return;
       const rect = canvas.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
       targetMX = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1));
@@ -660,18 +668,27 @@ export function PulseCanvas({
     let glassT = atmRef.current === 'dark-glass' ? 1 : 0;
     let vinylAngle = 0;
     let lastTs = performance.now();
+    let lastRenderTs = 0;
     let rafId = 0;
+    let disposed = false;
+    let isIntersecting = true;
+    let isPageVisible = document.visibilityState !== 'hidden';
 
-    const loop = (now: number) => {
-      const dt = Math.min((now - lastTs) / 1000, 0.05);
+    const isLoopActive = () => !disposed && isIntersecting && isPageVisible;
+
+    const renderFrame = (now: number) => {
+      const dt = Math.min(Math.max((now - lastTs) / 1000, 0.001), 0.08);
       lastTs = now;
+      lastRenderTs = now;
+
       const smooth = 1 - Math.exp(-dt * 6.5);
       const targetDark = atmRef.current === 'light' ? 0 : 1;
       const targetGlass = atmRef.current === 'dark-glass' ? 1 : 0;
       darkT += (targetDark - darkT) * smooth;
       glassT += (targetGlass - glassT) * smooth;
-      mouseX += (targetMX - mouseX) * smooth;
-      mouseY += (targetMY - mouseY) * smooth;
+      const allowPointer = interactive && !isMobile;
+      mouseX += ((allowPointer ? targetMX : 0) - mouseX) * smooth;
+      mouseY += ((allowPointer ? targetMY : 0) - mouseY) * smooth;
 
       const motionScale = reducedMotion ? 0.22 : 1.0;
       const audio = audioRef.current;
@@ -688,15 +705,69 @@ export function PulseCanvas({
         motionScale,
         audio,
       });
+    };
 
+    const loop = (now: number) => {
+      rafId = 0;
+      if (!isLoopActive()) return;
+      if (isMobile && lastRenderTs > 0 && now - lastRenderTs < 30) {
+        rafId = requestAnimationFrame(loop);
+        return;
+      }
+      renderFrame(now);
+      if (isLoopActive()) {
+        rafId = requestAnimationFrame(loop);
+      }
+    };
+
+    const stopLoop = () => {
+      if (rafId !== 0) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    const startLoop = () => {
+      if (!isLoopActive() || rafId !== 0) return;
+      lastTs = performance.now();
+      lastRenderTs = 0;
       rafId = requestAnimationFrame(loop);
     };
-    rafId = requestAnimationFrame(loop);
+
+    const onVisibilityChange = () => {
+      isPageVisible = document.visibilityState !== 'hidden';
+      if (isLoopActive()) startLoop();
+      else stopLoop();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    let io: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== 'undefined') {
+      io = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (!entry) return;
+          isIntersecting = entry.isIntersecting;
+          if (isLoopActive()) startLoop();
+          else stopLoop();
+        },
+        { threshold: 0.01 },
+      );
+      io.observe(canvas);
+    }
+
+    renderFrame(performance.now());
+    startLoop();
 
     return () => {
-      cancelAnimationFrame(rafId);
+      disposed = true;
+      stopLoop();
       ro.disconnect();
+      io?.disconnect();
       mq.removeEventListener('change', onMqChange);
+      coarseMq.removeEventListener('change', resize);
+      window.removeEventListener('resize', resize);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       window.removeEventListener('pointermove', onPointerMove);
     };
   }, [audioRef, interactive]);

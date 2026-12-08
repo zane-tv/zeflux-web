@@ -1,6 +1,6 @@
 {
   "name": "zeflux-web",
-  "version": "0.6.1",
+  "version": "0.6.3",
   "private": true,
   "type": "module",
   "description": "Official interactive 3D landing page for Zeflux — Native YouTube & Music Studio",

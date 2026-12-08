@@ -17,7 +17,10 @@ float orbDisp(vec3 p, vec3 cursorDir, float velMag) {
 
   float h1 = sin(q.x * 2.15 + t * 0.85) * cos(q.y * 1.92 - t * 0.62);
   float h2 = sin(q.z * 2.30 - t * 0.70) * cos(q.x * 1.72 + q.y * 1.58 + t * 0.48);
-  float h3 = snoise3(q * 0.74 + vec3(t * 0.28, -t * 0.22, t * 0.24));
+  // On mobile (uQuality < 0.8), replace per-step 3D simplex with smooth analytic harmonic
+  float h3 = (uQuality >= 0.8)
+    ? snoise3(q * 0.74 + vec3(t * 0.28, -t * 0.22, t * 0.24))
+    : sin(q.y * 2.35 + q.z * 1.75 + t * 0.58) * 0.72;
 
   // Smooth magnetic cursor gravity bulge on the liquid-crystal meniscus
   float cursorAlign = max(dot(normalize(p + vec3(1e-5)), cursorDir), 0.0001);
@@ -81,16 +84,22 @@ vec3 sampleCrystalCaustics(
 
   vec3 pVein = wFront * 1.28 + warp;
   vec3 dispV = vec3(disp * 0.28, -disp * 0.14, disp * 0.16);
-  float nR = snoise3(pVein + dispV + vec3(t * 0.20, -t * 0.16, 0.0));
-  float nG = snoise3(pVein         + vec3(t * 0.20, -t * 0.16, 0.0));
-  float nB = snoise3(pVein - dispV + vec3(t * 0.20, -t * 0.16, 0.0));
+  float nG = snoise3(pVein + vec3(t * 0.20, -t * 0.16, 0.0));
+  float nR = (uQuality >= 0.8)
+    ? snoise3(pVein + dispV + vec3(t * 0.20, -t * 0.16, 0.0))
+    : nG + disp * 0.34 * cos(pVein.x * 2.1 + t * 0.4);
+  float nB = (uQuality >= 0.8)
+    ? snoise3(pVein - dispV + vec3(t * 0.20, -t * 0.16, 0.0))
+    : nG - disp * 0.34 * sin(pVein.y * 2.1 - t * 0.4);
 
   float ridgeWarm = pow(max(1.0 - abs(nR), 0.0001), 6.0);
   float ridgeCore = pow(max(1.0 - abs(nG), 0.0001), 6.5);
   float ridgeCool = pow(max(1.0 - abs(nB), 0.0001), 6.0);
 
   // Secondary crisp internal crystal refraction veil along deep back-wall
-  float nMicro = snoise3(wDeep * 1.66 - warp * 1.12 + vec3(-t * 0.24, t * 0.20, t * 0.16));
+  float nMicro = (uQuality >= 0.8)
+    ? snoise3(wDeep * 1.66 - warp * 1.12 + vec3(-t * 0.24, t * 0.20, t * 0.16))
+    : sin(wDeep.x * 3.1 - warp.y * 2.2 - t * 0.5) * cos(wDeep.y * 2.8 + warp.x * 2.0 + t * 0.42);
   float microVein = pow(max(1.0 - abs(nMicro), 0.0001), 7.6);
 
   // Flowing optical interference silk folds inside the blown-glass volume
@@ -196,7 +205,9 @@ void main() {
     float minD = 999.0;
     bool hit = false;
 
+    float stepRelax = (uQuality >= 0.8) ? 0.52 : 0.62;
     for (int i = 0; i < 58; i++) {
+      if (uQuality < 0.8 && i >= 36) break;
       vec3 pos = ro + rd * t;
       float d = mapOrb(pos, cursorDir, velMag);
       minD = min(minD, d);
@@ -204,7 +215,7 @@ void main() {
         hit = true;
         break;
       }
-      t += d * 0.52;
+      t += d * stepRelax;
       if (t > tFar) {
         break;
       }

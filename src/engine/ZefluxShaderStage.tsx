@@ -11,6 +11,9 @@ type WebGLModeId = 'orb' | 'silk' | 'aurora';
 
 const WEBGL_MODES: readonly WebGLModeId[] = ['orb', 'silk', 'aurora'];
 const CROSSFADE_DURATION_SEC = 0.35;
+const MOBILE_MAX_DPR = 1.25;
+const DESKTOP_MAX_DPR = 2.0;
+const MOBILE_MIN_FRAME_MS = 30; // Steady 30 FPS on 60Hz/120Hz mobile displays
 
 interface ShaderUniformMap {
   [uniform: string]: THREE.IUniform<unknown>;
@@ -31,6 +34,7 @@ interface ShaderUniformMap {
   uRms: THREE.IUniform<number>;
   uBeat: THREE.IUniform<number>;
   uMotionScale: THREE.IUniform<number>;
+  uQuality: THREE.IUniform<number>;
   uSpectrumTex: THREE.IUniform<THREE.DataTexture>;
 }
 
@@ -53,6 +57,7 @@ function createUniforms(spectrumTex: THREE.DataTexture): ShaderUniformMap {
     uRms: { value: 0.22 },
     uBeat: { value: 0 },
     uMotionScale: { value: 1 },
+    uQuality: { value: 1 },
     uSpectrumTex: { value: spectrumTex },
   };
 }
@@ -97,13 +102,17 @@ export function ZefluxShaderStage({
 
     const pulseCtx = pulseCanvas.getContext('2d', { alpha: true });
 
-    // Reduced-motion media query listener
+    // Reduced-motion & coarse-pointer / mobile viewport detection
     const reducedMq = window.matchMedia('(prefers-reduced-motion: reduce)');
     let reducedMotion = reducedMq.matches;
     const onReducedMotionChange = (e: MediaQueryListEvent) => {
       reducedMotion = e.matches;
     };
     reducedMq.addEventListener('change', onReducedMotionChange);
+
+    const coarseMq = window.matchMedia('(pointer: coarse)');
+    const computeIsMobile = () => coarseMq.matches || window.innerWidth < 768;
+    let isMobile = computeIsMobile();
 
     // 64x1 RGBA DataTexture carrying live 64-band Bark spectrum into all shaders
     const spectrumBytes = new Uint8Array(64 * 4);
@@ -198,30 +207,36 @@ export function ZefluxShaderStage({
     webglCanvas.addEventListener('webglcontextlost', onContextLost, false);
     webglCanvas.addEventListener('webglcontextrestored', onContextRestored, false);
 
-    // Responsive ResizeObserver with clamped DPR <= 2
+    // Responsive ResizeObserver with mobile DPR cap (<= 1.25 mobile, <= 2.0 desktop)
     let cssW = Math.max(container.clientWidth, 1);
     let cssH = Math.max(container.clientHeight, 1);
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let dpr = Math.min(window.devicePixelRatio || 1, isMobile ? MOBILE_MAX_DPR : DESKTOP_MAX_DPR);
 
     const handleResize = () => {
+      isMobile = computeIsMobile();
       const rect = container.getBoundingClientRect();
       cssW = Math.max(Math.round(rect.width), 1);
       cssH = Math.max(Math.round(rect.height), 1);
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const maxDpr = isMobile ? MOBILE_MAX_DPR : DESKTOP_MAX_DPR;
+      dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
 
       if (renderer) {
         renderer.setPixelRatio(dpr);
         renderer.setSize(cssW, cssH, false);
-        const drawW = Math.max(Math.round(cssW * dpr), 1);
-        const drawH = Math.max(Math.round(cssH * dpr), 1);
+        const drawW = Math.max(Math.floor(cssW * dpr), 1);
+        const drawH = Math.max(Math.floor(cssH * dpr), 1);
+        const quality = isMobile ? 0.65 : 1.0;
         for (const id of WEBGL_MODES) {
-          uniformsByMode[id]?.uResolution.value.set(drawW, drawH);
+          const u = uniformsByMode[id];
+          if (!u) continue;
+          u.uResolution.value.set(drawW, drawH);
+          u.uQuality.value = quality;
         }
       }
 
       if (pulseCtx) {
-        pulseCanvas.width = Math.max(Math.round(cssW * dpr), 1);
-        pulseCanvas.height = Math.max(Math.round(cssH * dpr), 1);
+        pulseCanvas.width = Math.max(Math.floor(cssW * dpr), 1);
+        pulseCanvas.height = Math.max(Math.floor(cssH * dpr), 1);
         pulseCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
     };
@@ -229,8 +244,10 @@ export function ZefluxShaderStage({
 
     const resizeObserver = new ResizeObserver(handleResize);
     resizeObserver.observe(container);
+    coarseMq.addEventListener('change', handleResize);
+    window.addEventListener('resize', handleResize, { passive: true });
 
-    // Non-blocking spring-damped pointer tracking (passive window listeners never block scroll!)
+    // Non-blocking spring-damped pointer tracking (skipped on touch/mobile for silky scrolling!)
     let targetMouseX = 0;
     let targetMouseY = 0;
     let targetHover = 0;
@@ -241,7 +258,7 @@ export function ZefluxShaderStage({
     let hover = 0;
 
     const onPointerMove = (e: PointerEvent) => {
-      if (!interactiveRef.current) return;
+      if (!interactiveRef.current || isMobile || e.pointerType === 'touch') return;
       const rect = container.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
       const inside =
@@ -283,22 +300,30 @@ export function ZefluxShaderStage({
     let vinylAngle = 0;
     let elapsedSec = 0;
     let lastTs = performance.now();
+    let lastRenderTs = 0;
     let rafId = 0;
+    let disposed = false;
+    let isIntersecting = true;
+    let isPageVisible = document.visibilityState !== 'hidden';
 
-    const animate = (now: number) => {
-      const dt = Math.min(Math.max((now - lastTs) / 1000, 0.001), 0.05);
+    const isLoopActive = () => !disposed && isIntersecting && isPageVisible;
+
+    const renderFrame = (now: number) => {
+      const dt = Math.min(Math.max((now - lastTs) / 1000, 0.001), 0.08);
       lastTs = now;
+      lastRenderTs = now;
 
       const motionScale = reducedMotion ? 0.22 : 1.0;
       elapsedSec += dt;
 
-      // Spring-damped mouse + velocity
+      // Spring-damped mouse + velocity (decays cleanly to rest on mobile/touch)
       const prevMX = mouseX;
       const prevMY = mouseY;
       const pointerDamp = 1 - Math.exp(-dt * 7.5);
-      const restMX = interactiveRef.current ? targetMouseX : 0;
-      const restMY = interactiveRef.current ? targetMouseY : 0;
-      const restHover = interactiveRef.current ? targetHover : 0;
+      const allowPointer = interactiveRef.current && !isMobile;
+      const restMX = allowPointer ? targetMouseX : 0;
+      const restMY = allowPointer ? targetMouseY : 0;
+      const restHover = allowPointer ? targetHover : 0;
       mouseX += (restMX - mouseX) * pointerDamp;
       mouseY += (restMY - mouseY) * pointerDamp;
       hover += (restHover - hover) * (1 - Math.exp(-dt * 5.0));
@@ -361,6 +386,7 @@ export function ZefluxShaderStage({
           silk: silkW,
           aurora: auroraW,
         };
+        const quality = isMobile ? 0.65 : 1.0;
 
         // Zero-dip opaque crossfade: outgoing base shader renders at alpha=1.0 underneath
         // while incoming WebGL shader smoothly blends 0->1 on top!
@@ -396,6 +422,7 @@ export function ZefluxShaderStage({
             u.uRms.value = audio.rms;
             u.uBeat.value = audio.beat;
             u.uMotionScale.value = motionScale;
+            u.uQuality.value = quality;
           }
         }
 
@@ -423,17 +450,80 @@ export function ZefluxShaderStage({
       } else {
         pulseCanvas.style.opacity = '0';
       }
+    };
 
+    const animate = (now: number) => {
+      rafId = 0;
+      if (!isLoopActive()) return;
+
+      // Throttle mobile RAF cleanly to ~30 FPS (full 60/120 FPS on desktop)
+      if (isMobile && lastRenderTs > 0 && now - lastRenderTs < MOBILE_MIN_FRAME_MS) {
+        rafId = requestAnimationFrame(animate);
+        return;
+      }
+
+      renderFrame(now);
+      if (isLoopActive()) {
+        rafId = requestAnimationFrame(animate);
+      }
+    };
+
+    const stopLoop = () => {
+      if (rafId !== 0) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    const startLoop = () => {
+      if (!isLoopActive() || rafId !== 0) return;
+      lastTs = performance.now();
+      lastRenderTs = 0;
       rafId = requestAnimationFrame(animate);
     };
 
+    const onVisibilityChange = () => {
+      isPageVisible = document.visibilityState !== 'hidden';
+      if (isLoopActive()) {
+        startLoop();
+      } else {
+        stopLoop();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    // Completely pause GPU/CPU RAF when scrolled off-screen (threshold: 0.01)
+    let intersectionObserver: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== 'undefined') {
+      intersectionObserver = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (!entry) return;
+          isIntersecting = entry.isIntersecting;
+          if (isLoopActive()) {
+            startLoop();
+          } else {
+            stopLoop();
+          }
+        },
+        { threshold: 0.01 },
+      );
+      intersectionObserver.observe(container);
+    }
+
     // Paint frame 0 immediately so initial hero render has zero 1-frame blank flash
-    animate(performance.now());
+    renderFrame(performance.now());
+    startLoop();
 
     return () => {
-      cancelAnimationFrame(rafId);
+      disposed = true;
+      stopLoop();
       resizeObserver.disconnect();
+      intersectionObserver?.disconnect();
       reducedMq.removeEventListener('change', onReducedMotionChange);
+      coarseMq.removeEventListener('change', handleResize);
+      window.removeEventListener('resize', handleResize);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('blur', onPointerLeave);
       document.removeEventListener('mouseleave', onPointerLeave);

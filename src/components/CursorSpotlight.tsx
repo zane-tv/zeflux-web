@@ -1,17 +1,22 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 /**
- * Subtle ambient desktop cursor glow — pointer-fine only, zero layout thrash,
- * strictly disabled under prefers-reduced-motion.
+ * Subtle ambient desktop cursor glow — hover-capable fine pointers only,
+ * completely unmounted on touchscreens and under prefers-reduced-motion.
  */
 export function CursorSpotlight() {
   const glowRef = useRef<HTMLDivElement | null>(null);
+  const [enabled, setEnabled] = useState(false);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (!window.matchMedia('(pointer: fine)').matches) return;
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    setEnabled(true);
+  }, []);
 
+  useEffect(() => {
+    if (!enabled) return;
     const el = glowRef.current;
     if (!el) return;
 
@@ -34,6 +39,7 @@ export function CursorSpotlight() {
     };
 
     const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
       targetX = e.clientX;
       targetY = e.clientY;
       if (!visible) {
@@ -58,7 +64,9 @@ export function CursorSpotlight() {
       document.removeEventListener('pointerleave', onLeave);
       if (rafId) cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [enabled]);
+
+  if (!enabled) return null;
 
   return (
     <div

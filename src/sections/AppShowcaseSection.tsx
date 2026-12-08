@@ -51,29 +51,29 @@ export function AppShowcaseSection({
   };
 
   return (
-    <section id="showcase" className="relative z-10 py-24 sm:py-32">
+    <section id="showcase" className="relative z-10 py-14 sm:py-24 lg:py-32">
       <div className="wrap">
         {/* Section Heading */}
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex flex-col gap-4 sm:gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <p className="font-mono-tech m-0 text-[12px] font-semibold tracking-[0.16em] text-[var(--accent)] uppercase">
               {t.showcase.eyebrow}
             </p>
-            <h2 className="mt-3 text-[clamp(2rem,4vw,3.35rem)] leading-[1.06] font-semibold tracking-[-0.03em] text-[var(--ink)]">
+            <h2 className="mt-2.5 text-[clamp(1.85rem,4vw,3.35rem)] leading-[1.08] font-semibold tracking-[-0.03em] text-[var(--ink)] sm:mt-3 sm:leading-[1.06]">
               {t.showcase.heading}
             </h2>
           </div>
-          <p className="m-0 max-w-md text-[15px] leading-[1.65] text-[var(--ink-secondary)]">
+          <p className="m-0 max-w-md text-[14.5px] leading-[1.62] text-[var(--ink-secondary)] sm:text-[15px] sm:leading-[1.65]">
             {t.showcase.lead}
           </p>
         </div>
 
-        {/* Interactive Pill Tabs (All 8 Verified Real App Screenshots) */}
-        <div className="mt-9 flex flex-wrap items-center justify-between gap-4">
+        {/* Interactive Pill Tabs (Horizontal snap strip on mobile, wrapped on sm+) */}
+        <div className="mt-6 flex flex-col gap-3 sm:mt-9 lg:flex-row lg:items-center lg:justify-between">
           <div
             role="tablist"
             aria-label="Zeflux interface views"
-            className="flex flex-wrap gap-1.5"
+            className="no-scrollbar -mx-1 flex snap-x flex-nowrap gap-1.5 overflow-x-auto px-1 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
           >
             {t.showcase.items.map((item) => {
               const selected = item.id === activeMedia.id;
@@ -84,7 +84,7 @@ export function AppShowcaseSection({
                   role="tab"
                   aria-selected={selected}
                   onClick={() => handleSelectTab(item.id)}
-                  className={`relative min-h-[40px] rounded-full border px-4 py-2 text-[13px] font-medium transition-colors ${
+                  className={`relative min-h-[40px] shrink-0 snap-start whitespace-nowrap rounded-full border px-3.5 py-2 text-[12.5px] font-medium transition-colors active:scale-[0.97] sm:px-4 sm:text-[13px] ${
                     selected
                       ? 'border-[var(--border-accent)] text-[var(--ink)]'
                       : 'border-[var(--border)] bg-[var(--btn-ghost-bg)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]'
@@ -109,17 +109,17 @@ export function AppShowcaseSection({
         </div>
 
         {/* Frameless macOS Glass Stage with Animated Ambient Artwork Aura Bleed */}
-        <div className="relative mt-7">
+        <div className="relative mt-5 sm:mt-7">
           {/* Ambient Artwork Aura Bleed */}
           <div
             aria-hidden="true"
-            className="animate-aura pointer-events-none absolute -inset-4 rounded-[40px] blur-3xl transition-colors duration-700 sm:-inset-6"
+            className="animate-aura pointer-events-none absolute -inset-3 rounded-[32px] blur-2xl transition-colors duration-700 sm:-inset-6 sm:rounded-[40px] sm:blur-3xl"
             style={{
               background: `radial-gradient(60% 70% at 24% 35%, ${activeMedia.auraFrom}, transparent 72%), radial-gradient(58% 68% at 78% 65%, ${activeMedia.auraTo}, transparent 72%)`,
             }}
           />
 
-          <SpotlightCard className="relative overflow-hidden rounded-[22px] p-2 sm:rounded-[28px] sm:p-3">
+          <SpotlightCard className="relative overflow-hidden rounded-[20px] p-1.5 sm:rounded-[28px] sm:p-3">
             {/* Subtle top glass HUD bar integrated into the frameless glass bezel */}
             <div className="mb-2 flex items-center justify-between gap-2 px-2.5 py-1">
               <div className="flex min-w-0 items-center gap-2">

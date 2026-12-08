@@ -21,11 +21,11 @@ interface StudioLabSectionProps {
   t: TranslationSchema;
 }
 
-const SVG_W = 680;
-const SVG_H = 228;
+const SVG_W = 560;
+const SVG_H = 204;
 const PAD_X = 34;
 const PAD_TOP = 24;
-const PAD_BOTTOM = 34;
+const PAD_BOTTOM = 18;
 const PLOT_H = SVG_H - PAD_TOP - PAD_BOTTOM;
 
 const PRESET_ORDER: EqPresetId[] = ['flat', 'warm', 'bass', 'vocal', 'night'];
@@ -87,6 +87,7 @@ export function StudioLabSection({
 
   const [activePreset, setActivePreset] = useState<EqPresetId | 'custom'>('warm');
   const [draggingBand, setDraggingBand] = useState<number | null>(null);
+  const sectionRef = useRef<HTMLElement | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
   const spectrumCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const vinylHaloRef = useRef<HTMLDivElement | null>(null);
@@ -167,9 +168,11 @@ export function StudioLabSection({
     onEqChange([...EQ_PRESETS[preset]]);
   };
 
-  // Live 60–120fps 64-band Bark Spectrum + LUFS / Peak Limiter + Vinyl Halo loop
+  // Live 64-band Bark Spectrum + LUFS / Peak Limiter + Vinyl Halo loop
+  // Pauses cleanly when scrolled off-screen or tab hidden; caps mobile DPR <= 1.25 & 30fps
   useEffect(() => {
     const canvas = spectrumCanvasRef.current;
+    const sectionEl = sectionRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -178,10 +181,16 @@ export function StudioLabSection({
     let rafId = 0;
     let width = 0;
     let height = 0;
+    let isMobile = false;
+    let isVisible = true;
+    let lastDraw = 0;
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      isMobile =
+        window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768;
+      const dprCap = isMobile ? 1.25 : 2;
+      const dpr = Math.min(window.devicePixelRatio || 1, dprCap);
       width = Math.max(1, rect.width);
       height = Math.max(1, rect.height);
       canvas.width = Math.round(width * dpr);
@@ -195,7 +204,18 @@ export function StudioLabSection({
 
     const isLight = atmosphere === 'light';
 
-    const draw = () => {
+    const draw = (now: number) => {
+      if (!isVisible || document.hidden) {
+        rafId = 0;
+        return;
+      }
+
+      if (isMobile && now - lastDraw < 32) {
+        rafId = requestAnimationFrame(draw);
+        return;
+      }
+      lastDraw = now;
+
       const frame = audioRef.current;
       ctx.clearRect(0, 0, width, height);
 
@@ -268,37 +288,68 @@ export function StudioLabSection({
       rafId = requestAnimationFrame(draw);
     };
 
-    rafId = requestAnimationFrame(draw);
+    const startLoop = () => {
+      if (!rafId && isVisible && !document.hidden) {
+        rafId = requestAnimationFrame(draw);
+      }
+    };
+
+    const stopLoop = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries.some((e) => e.isIntersecting);
+        if (isVisible) startLoop();
+        else stopLoop();
+      },
+      { threshold: 0.01 }
+    );
+    io.observe(sectionEl ?? canvas);
+
+    const onVisibility = () => {
+      if (document.hidden) stopLoop();
+      else startLoop();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
+    startLoop();
     return () => {
-      cancelAnimationFrame(rafId);
+      stopLoop();
+      io.disconnect();
       ro.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [audioRef, atmosphere]);
 
   return (
-    <section id="studio" className="relative z-10 py-24 sm:py-32">
+    <section id="studio" ref={sectionRef} className="relative z-10 py-14 sm:py-24 lg:py-32">
       <div className="wrap">
         {/* Heading */}
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex flex-col gap-4 sm:gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <p className="font-mono-tech m-0 text-[12px] font-semibold tracking-[0.16em] text-[var(--accent)] uppercase">
               {t.studio.eyebrow}
             </p>
-            <h2 className="mt-3 text-[clamp(2rem,4vw,3.35rem)] leading-[1.06] font-semibold tracking-[-0.03em] text-[var(--ink)]">
+            <h2 className="mt-2.5 text-[clamp(1.85rem,4vw,3.35rem)] leading-[1.08] font-semibold tracking-[-0.03em] text-[var(--ink)] sm:mt-3 sm:leading-[1.06]">
               {t.studio.heading}
             </h2>
           </div>
-          <p className="m-0 max-w-md text-[15px] leading-[1.65] text-[var(--ink-secondary)]">
+          <p className="m-0 max-w-md text-[14.5px] leading-[1.62] text-[var(--ink-secondary)] sm:text-[15px] sm:leading-[1.65]">
             {t.studio.lead}
           </p>
         </div>
 
         {/* Main Split Studio Deck */}
-        <div className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="mt-7 grid grid-cols-1 gap-4 sm:mt-10 sm:gap-5 lg:grid-cols-12">
           {/* LEFT 8 COLS: Draggable 10-Band EQ Spline + 64-Band Bark Spectrum */}
-          <SpotlightCard className="p-5 sm:p-7 lg:col-span-8">
+          <SpotlightCard className="p-4 sm:p-6 lg:col-span-8 lg:p-7">
             {/* Console Header + Presets */}
-            <div className="flex flex-col gap-4 border-b border-[var(--border)] pb-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-3.5 border-b border-[var(--border)] pb-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:pb-5">
               <div>
                 <div className="flex items-center gap-2.5">
                   <Waves className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
@@ -315,7 +366,7 @@ export function StudioLabSection({
                 type="button"
                 onClick={onToggleSound}
                 aria-pressed={isSoundLive}
-                className={`flex min-h-[42px] items-center justify-center gap-2 rounded-full border px-4 text-[13px] font-semibold transition-all ${
+                className={`flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border px-4 text-[13px] font-semibold transition-all active:scale-[0.98] sm:w-auto ${
                   isSoundLive
                     ? 'border-[var(--border-accent)] bg-[var(--accent)] text-white shadow-md'
                     : 'border-[var(--border-strong)] bg-[var(--btn-ghost-bg)] text-[var(--ink)] hover:border-[var(--border-accent)] hover:bg-[var(--ember-soft)]'
@@ -330,9 +381,13 @@ export function StudioLabSection({
               </button>
             </div>
 
-            {/* Animated Preset Pills */}
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap gap-1.5" role="group" aria-label="EQ Presets">
+            {/* Animated Preset Pills (Horizontal snap strip on mobile, wrap on sm+) */}
+            <div className="mt-4 flex items-center justify-between gap-2">
+              <div
+                className="no-scrollbar -mx-1 flex snap-x flex-nowrap gap-1.5 overflow-x-auto px-1 pb-0.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
+                role="group"
+                aria-label="EQ Presets"
+              >
                 {PRESET_ORDER.map((preset) => {
                   const selected = activePreset === preset;
                   return (
@@ -341,7 +396,7 @@ export function StudioLabSection({
                       type="button"
                       onClick={() => applyPreset(preset)}
                       aria-pressed={selected}
-                      className={`relative min-h-[36px] rounded-full border px-3.5 text-[12px] font-medium transition-colors ${
+                      className={`relative min-h-[40px] shrink-0 snap-start whitespace-nowrap rounded-full border px-3.5 text-[12px] font-medium transition-colors active:scale-[0.97] ${
                         selected
                           ? 'border-[var(--border-accent)] text-[var(--ink)]'
                           : 'border-[var(--border)] bg-[var(--btn-ghost-bg)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]'
@@ -363,15 +418,15 @@ export function StudioLabSection({
               <button
                 type="button"
                 onClick={() => applyPreset('flat')}
-                className="font-mono-tech inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--btn-ghost-bg)] px-3 text-[11px] text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
+                className="font-mono-tech inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--btn-ghost-bg)] px-3 text-[11px] text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink)] active:scale-[0.97]"
               >
                 <RotateCcw className="h-3 w-3" aria-hidden="true" />
                 <span>0 dB</span>
               </button>
             </div>
 
-            {/* Interactive Catmull-Rom 10-Band EQ SVG */}
-            <div className="mt-5 rounded-2xl border border-[var(--border)] bg-[var(--bg-subtle)]/55 p-2 sm:p-3">
+            {/* Interactive Catmull-Rom 10-Band EQ SVG + Crisp HTML Frequency Footer */}
+            <div className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--bg-subtle)]/55 px-2 pt-2 pb-2.5 sm:mt-5 sm:p-3">
               <svg
                 ref={svgRef}
                 viewBox={`0 0 ${SVG_W} ${SVG_H}`}
@@ -379,7 +434,7 @@ export function StudioLabSection({
                 onPointerMove={handleSvgPointerMove}
                 onPointerUp={handleSvgPointerUp}
                 onPointerCancel={handleSvgPointerUp}
-                className="h-[210px] w-full cursor-ns-resize touch-none select-none sm:h-[235px]"
+                className="h-[192px] w-full cursor-ns-resize touch-none select-none sm:h-[224px]"
                 role="group"
                 aria-label="Interactive 10-band parametric equalizer curve"
               >
@@ -402,19 +457,19 @@ export function StudioLabSection({
                   return (
                     <g key={db}>
                       <line
-                        x1={PAD_X - 10}
+                        x1={PAD_X - 8}
                         y1={y}
-                        x2={SVG_W - PAD_X + 10}
+                        x2={SVG_W - PAD_X + 8}
                         y2={y}
                         stroke="currentColor"
                         strokeOpacity={isZero ? 0.24 : 0.09}
                         strokeDasharray={isZero ? undefined : '4 5'}
                       />
                       <text
-                        x={6}
-                        y={y + 3.5}
+                        x={4}
+                        y={y + 4}
                         fill="var(--ink-muted)"
-                        fontSize="10"
+                        fontSize="11"
                         fontFamily="var(--font-mono)"
                       >
                         {db > 0 ? `+${db}` : db}
@@ -423,28 +478,17 @@ export function StudioLabSection({
                   );
                 })}
 
-                {/* Vertical Band Rails & Frequency Labels */}
+                {/* Vertical Band Rails */}
                 {points.map((pt, idx) => (
-                  <g key={EQ_LABELS[idx]}>
-                    <line
-                      x1={pt.x}
-                      y1={PAD_TOP}
-                      x2={pt.x}
-                      y2={PAD_TOP + PLOT_H}
-                      stroke="currentColor"
-                      strokeOpacity="0.06"
-                    />
-                    <text
-                      x={pt.x}
-                      y={SVG_H - 9}
-                      textAnchor="middle"
-                      fill="var(--ink-muted)"
-                      fontSize="10.5"
-                      fontFamily="var(--font-mono)"
-                    >
-                      {EQ_LABELS[idx]}
-                    </text>
-                  </g>
+                  <line
+                    key={EQ_LABELS[idx]}
+                    x1={pt.x}
+                    y1={PAD_TOP}
+                    x2={pt.x}
+                    y2={PAD_TOP + PLOT_H}
+                    stroke="currentColor"
+                    strokeOpacity={draggingBand === idx ? 0.22 : 0.06}
+                  />
                 ))}
 
                 {/* Filled Area Under Spline */}
@@ -455,11 +499,11 @@ export function StudioLabSection({
                   d={linePath}
                   fill="none"
                   stroke={`url(#${gradStrokeId})`}
-                  strokeWidth="3"
+                  strokeWidth="3.2"
                   strokeLinecap="round"
                 />
 
-                {/* 10 Interactive Draggable Control Nodes */}
+                {/* 10 Interactive Thumb-Friendly Control Nodes */}
                 {points.map((pt, idx) => {
                   const isDragging = draggingBand === idx;
                   return (
@@ -485,27 +529,27 @@ export function StudioLabSection({
                       className="cursor-ns-resize focus:outline-none"
                     >
                       {/* Generous invisible hit area */}
-                      <circle r="18" fill="transparent" />
+                      <circle r="22" fill="transparent" />
                       {/* Outer resonant ring */}
                       <circle
-                        r={isDragging ? 13 : 9.5}
+                        r={isDragging ? 16 : 11.5}
                         fill="var(--accent)"
-                        fillOpacity={isDragging ? 0.28 : 0.14}
+                        fillOpacity={isDragging ? 0.3 : 0.16}
                       />
                       {/* Solid core node */}
                       <circle
-                        r={isDragging ? 6.5 : 5.2}
+                        r={isDragging ? 7.5 : 6.2}
                         fill="var(--bg-elevated)"
                         stroke="var(--accent)"
-                        strokeWidth="2.5"
+                        strokeWidth="2.6"
                       />
                       {/* Live dB readout pill when active or non-zero */}
                       {(isDragging || Math.abs(pt.db) >= 0.4) && (
                         <text
-                          y={pt.db >= 8 ? 22 : -14}
+                          y={pt.db >= 8 ? 24 : -15}
                           textAnchor="middle"
                           fill="var(--ink)"
-                          fontSize="10"
+                          fontSize="11"
                           fontWeight="600"
                           fontFamily="var(--font-mono)"
                         >
@@ -516,32 +560,47 @@ export function StudioLabSection({
                   );
                 })}
               </svg>
+
+              {/* Crisp HTML 10-band Frequency Labels — legible & collision-free even at 360px */}
+              <div
+                aria-hidden="true"
+                className="font-mono-tech mt-1 grid grid-cols-10 gap-0.5 px-2 text-center text-[9.5px] leading-none text-[var(--ink-muted)] sm:px-4 sm:text-[11px]"
+              >
+                {EQ_LABELS.map((label, idx) => (
+                  <span
+                    key={label}
+                    className={draggingBand === idx ? 'font-semibold text-[var(--accent)]' : ''}
+                  >
+                    {label}
+                  </span>
+                ))}
+              </div>
             </div>
 
             {/* Live 64-Band Bark Spectrum Canvas */}
-            <div className="mt-5">
-              <div className="mb-2 flex items-center justify-between">
+            <div className="mt-4 sm:mt-5">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-1.5">
                 <span className="font-mono-tech text-[11px] font-medium tracking-[0.08em] text-[var(--ink-secondary)] uppercase">
                   {t.studio.spectrumLabel}
                 </span>
-                <span className="font-mono-tech text-[11px] text-[var(--ink-muted)]">
+                <span className="font-mono-tech text-[10.5px] text-[var(--ink-muted)] sm:text-[11px]">
                   {isSoundLive ? t.studio.soundHintLive : t.studio.soundHintIdle}
                 </span>
               </div>
-              <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg-subtle)]/55 p-3">
+              <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg-subtle)]/55 p-2.5 sm:p-3">
                 <canvas
                   ref={spectrumCanvasRef}
                   aria-label="Live 64-band Bark frequency spectrum"
-                  className="block h-[84px] w-full"
+                  className="block h-[72px] w-full sm:h-[84px]"
                 />
               </div>
             </div>
           </SpotlightCard>
 
           {/* RIGHT 4 COLS: Vinyl Artwork Halo + LUFS Limiter + Ambient Mixer */}
-          <div className="flex flex-col gap-5 lg:col-span-4">
+          <div className="flex flex-col gap-4 sm:gap-5 lg:col-span-4">
             {/* Spinning Vinyl Disc & Real-Time LUFS / Peak Telemetry */}
-            <SpotlightCard className="p-5 sm:p-6">
+            <SpotlightCard className="p-4 sm:p-6">
               <div className="flex items-center gap-4">
                 <div className="relative flex h-[86px] w-[86px] shrink-0 items-center justify-center">
                   {/* Audio-reactive breathing harmonic halo */}
@@ -626,7 +685,7 @@ export function StudioLabSection({
             </SpotlightCard>
 
             {/* 3 Ambient Soundscape Faders */}
-            <SpotlightCard className="flex-1 p-5 sm:p-6">
+            <SpotlightCard className="flex-1 p-4 sm:p-6">
               <div>
                 <h3 className="m-0 text-[16px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
                   {t.studio.ambientTitle}

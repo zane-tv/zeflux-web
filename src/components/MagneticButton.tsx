@@ -26,7 +26,7 @@ export function MagneticButton(props: MagneticButtonProps) {
 
   const handleMove = (e: MouseEvent<HTMLElement>) => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (window.matchMedia('(pointer: coarse)').matches) return;
+    if (window.matchMedia('(hover: none), (pointer: coarse)').matches) return;
     const el = ref.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();

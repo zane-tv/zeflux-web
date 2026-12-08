@@ -36,32 +36,32 @@ export function FeaturesSection({ t }: FeaturesSectionProps) {
   const cards = t.features.cards;
 
   return (
-    <section id="features" className="relative z-10 py-24 sm:py-32">
+    <section id="features" className="relative z-10 py-14 sm:py-24 lg:py-32">
       <div className="wrap">
         {/* Heading */}
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex flex-col gap-4 sm:gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <p className="font-mono-tech m-0 text-[12px] font-semibold tracking-[0.16em] text-[var(--accent)] uppercase">
               {t.features.eyebrow}
             </p>
-            <h2 className="mt-3 text-[clamp(2rem,4vw,3.35rem)] leading-[1.06] font-semibold tracking-[-0.03em] text-[var(--ink)]">
+            <h2 className="mt-2.5 text-[clamp(1.85rem,4vw,3.35rem)] leading-[1.08] font-semibold tracking-[-0.03em] text-[var(--ink)] sm:mt-3 sm:leading-[1.06]">
               {t.features.heading}
             </h2>
           </div>
-          <p className="m-0 max-w-md text-[15px] leading-[1.65] text-[var(--ink-secondary)]">
+          <p className="m-0 max-w-md text-[14.5px] leading-[1.62] text-[var(--ink-secondary)] sm:text-[15px] sm:leading-[1.65]">
             {t.features.lead}
           </p>
         </div>
 
         {/* 6 Asymmetric Editorial Bento Cards (4+2, 3+3, 2+4 — exact equal left/right edges) */}
-        <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-6">
+        <div className="mt-7 grid grid-cols-1 gap-4 sm:mt-10 sm:gap-5 md:grid-cols-6">
           {/* CARD 1 (4 cols): True Video Fullscreen & Glass HUD */}
-          <SpotlightCard className="p-6 md:col-span-4">
-            <div className="flex h-full flex-col justify-between gap-6">
+          <SpotlightCard className="p-4 sm:p-6 md:col-span-4">
+            <div className="flex h-full flex-col justify-between gap-5 sm:gap-6">
               {/* Perpetual Looping Video Fullscreen + Auto-Fade Glass HUD Visual */}
               <div
                 aria-hidden="true"
-                className="relative h-[184px] overflow-hidden rounded-2xl border border-[var(--border)] bg-gradient-to-br from-[#121622] via-[#1c1317] to-[#0a0c10] p-4"
+                className="relative h-[176px] overflow-hidden rounded-2xl border border-[var(--border)] bg-gradient-to-br from-[#121622] via-[#1c1317] to-[#0a0c10] p-3.5 sm:h-[184px] sm:p-4"
               >
                 {/* Ambient stage light */}
                 <div
@@ -72,11 +72,11 @@ export function FeaturesSection({ t }: FeaturesSectionProps) {
                   }}
                 />
                 {/* Top HUD Badges */}
-                <div className="relative z-10 flex items-center justify-between">
-                  <span className="font-mono-tech rounded-full border border-white/15 bg-black/45 px-2.5 py-1 text-[10px] text-white/90 backdrop-blur-md">
+                <div className="relative z-10 flex items-center justify-between gap-2">
+                  <span className="font-mono-tech min-w-0 truncate rounded-full border border-white/15 bg-black/45 px-2.5 py-1 text-[10px] text-white/90 backdrop-blur-md">
                     4K · 60 FPS · VideoToolbox HW
                   </span>
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex shrink-0 items-center gap-1.5">
                     <span className="font-mono-tech rounded-full border border-white/15 bg-black/45 px-2 py-0.5 text-[10px] text-white/80">
                       1.25×
                     </span>
@@ -111,8 +111,8 @@ export function FeaturesSection({ t }: FeaturesSectionProps) {
               </div>
 
               <div>
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="m-0 text-[18px] font-semibold tracking-[-0.02em] text-[var(--ink)]">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="m-0 text-[17px] font-semibold tracking-[-0.02em] text-[var(--ink)] sm:text-[18px]">
                     {cards.fullscreen.title}
                   </h3>
                   <span className="font-mono-tech shrink-0 rounded-full border border-[var(--border)] bg-[var(--btn-ghost-bg)] px-2.5 py-0.5 text-[11px] text-[var(--ink-secondary)]">
@@ -127,8 +127,8 @@ export function FeaturesSection({ t }: FeaturesSectionProps) {
           </SpotlightCard>
 
           {/* CARD 2 (2 cols): Smart 2-Section Queue & Autoplay */}
-          <SpotlightCard className="p-6 md:col-span-2">
-            <div className="flex h-full flex-col justify-between gap-6">
+          <SpotlightCard className="p-4 sm:p-6 md:col-span-2">
+            <div className="flex h-full flex-col justify-between gap-5 sm:gap-6">
               {/* Looping 2-Section Queue Promotion */}
               <div
                 aria-hidden="true"
@@ -185,26 +185,26 @@ export function FeaturesSection({ t }: FeaturesSectionProps) {
           </SpotlightCard>
 
           {/* CARD 3 (3 cols): Inspector Info & Live Comments */}
-          <SpotlightCard className="p-6 md:col-span-3">
-            <div className="flex h-full flex-col justify-between gap-6">
+          <SpotlightCard className="p-4 sm:p-6 md:col-span-3">
+            <div className="flex h-full flex-col justify-between gap-5 sm:gap-6">
               {/* Looping Clickable Timestamps + Live Comment Pulse */}
               <div
                 aria-hidden="true"
-                className="flex h-[176px] flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--bg-subtle)]/70 p-4"
+                className="flex h-[176px] flex-col justify-between overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg-subtle)]/70 p-3.5 sm:p-4"
               >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1.5">
-                    <span className="rounded-full bg-[var(--accent)] px-2.5 py-0.5 text-[10px] font-semibold text-white">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex min-w-0 items-center gap-1 sm:gap-1.5">
+                    <span className="shrink-0 rounded-full bg-[var(--accent)] px-2.5 py-0.5 text-[10px] font-semibold text-white">
                       Info
                     </span>
-                    <span className="rounded-full border border-[var(--border)] px-2 py-0.5 text-[10px] text-[var(--ink-muted)]">
+                    <span className="shrink-0 rounded-full border border-[var(--border)] px-2 py-0.5 text-[10px] text-[var(--ink-muted)]">
                       Chapters
                     </span>
-                    <span className="rounded-full border border-[var(--border)] px-2 py-0.5 text-[10px] text-[var(--ink-muted)]">
+                    <span className="hidden shrink-0 rounded-full border border-[var(--border)] px-2 py-0.5 text-[10px] text-[var(--ink-muted)] sm:inline-block">
                       Comments
                     </span>
                   </div>
-                  <span className="font-mono-tech flex items-center gap-1.5 text-[10px] text-[var(--status-ok)]">
+                  <span className="font-mono-tech flex shrink-0 items-center gap-1.5 text-[10px] text-[var(--status-ok)]">
                     <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--status-ok)]" />
                     OPUS 251 · 1080p
                   </span>
@@ -246,8 +246,8 @@ export function FeaturesSection({ t }: FeaturesSectionProps) {
               </div>
 
               <div>
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="m-0 text-[18px] font-semibold tracking-[-0.02em] text-[var(--ink)]">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="m-0 text-[17px] font-semibold tracking-[-0.02em] text-[var(--ink)] sm:text-[18px]">
                     {cards.inspector.title}
                   </h3>
                   <span className="font-mono-tech shrink-0 rounded-full border border-[var(--border)] bg-[var(--btn-ghost-bg)] px-2.5 py-0.5 text-[11px] text-[var(--ink-secondary)]">
@@ -262,8 +262,8 @@ export function FeaturesSection({ t }: FeaturesSectionProps) {
           </SpotlightCard>
 
           {/* CARD 4 (3 cols): Keychain Vault & Zero-Trace Incognito */}
-          <SpotlightCard className="p-6 md:col-span-3">
-            <div className="flex h-full flex-col justify-between gap-6">
+          <SpotlightCard className="p-4 sm:p-6 md:col-span-3">
+            <div className="flex h-full flex-col justify-between gap-5 sm:gap-6">
               {/* Looping Concentric Vault Shield */}
               <div
                 aria-hidden="true"
@@ -285,17 +285,17 @@ export function FeaturesSection({ t }: FeaturesSectionProps) {
                   </div>
                 </div>
 
-                <div className="font-mono-tech absolute bottom-3 left-3.5 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)]/90 px-2.5 py-1 text-[10px] text-[var(--ink-secondary)]">
+                <div className="font-mono-tech absolute bottom-3 left-3 max-w-[64%] truncate rounded-full border border-[var(--border)] bg-[var(--bg-elevated)]/90 px-2.5 py-1 text-[10px] text-[var(--ink-secondary)] sm:left-3.5 sm:max-w-none">
                   {cycleStep === 2 ? 'INCOGNITO · 0 AUTH HEADERS' : 'KEYCHAIN · com.zeflux.auth'}
                 </div>
-                <div className="font-mono-tech absolute right-3.5 bottom-3 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)]/90 px-2.5 py-1 text-[10px] text-[var(--status-ok)]">
+                <div className="font-mono-tech absolute right-3 bottom-3 shrink-0 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)]/90 px-2.5 py-1 text-[10px] text-[var(--status-ok)] sm:right-3.5">
                   SQLite WAL
                 </div>
               </div>
 
               <div>
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="m-0 text-[18px] font-semibold tracking-[-0.02em] text-[var(--ink)]">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="m-0 text-[17px] font-semibold tracking-[-0.02em] text-[var(--ink)] sm:text-[18px]">
                     {cards.vault.title}
                   </h3>
                   <span className="font-mono-tech shrink-0 rounded-full border border-[var(--border)] bg-[var(--btn-ghost-bg)] px-2.5 py-0.5 text-[11px] text-[var(--ink-secondary)]">
@@ -310,8 +310,8 @@ export function FeaturesSection({ t }: FeaturesSectionProps) {
           </SpotlightCard>
 
           {/* CARD 5 (2 cols): Zero-Shader Pulse (0 MB VRAM) */}
-          <SpotlightCard className="p-6 md:col-span-2">
-            <div className="flex h-full flex-col justify-between gap-6">
+          <SpotlightCard className="p-4 sm:p-6 md:col-span-2">
+            <div className="flex h-full flex-col justify-between gap-5 sm:gap-6">
               {/* Perpetual Concentric Rotating Orbital Vinyl Rings & Bark Ticks */}
               <div
                 aria-hidden="true"
@@ -382,14 +382,14 @@ export function FeaturesSection({ t }: FeaturesSectionProps) {
           </SpotlightCard>
 
           {/* CARD 6 (4 cols): Native Signal Pipeline */}
-          <SpotlightCard className="p-6 md:col-span-4">
-            <div className="flex h-full flex-col justify-between gap-6">
+          <SpotlightCard className="p-4 sm:p-6 md:col-span-4">
+            <div className="flex h-full flex-col justify-between gap-5 sm:gap-6">
               {/* Pulsing Light Packets Flowing Along Signal Lanes */}
               <div
                 aria-hidden="true"
-                className="relative flex h-[176px] flex-col justify-center overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg-subtle)]/70 px-4 py-4 sm:px-6"
+                className="relative flex h-[132px] flex-col justify-center overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg-subtle)]/70 px-2.5 py-3 sm:h-[176px] sm:px-6 sm:py-4"
               >
-                <svg viewBox="0 0 620 120" className="h-[112px] w-full">
+                <svg viewBox="0 0 620 120" className="h-full max-h-[112px] w-full">
                   {/* Base static lane paths */}
                   <path
                     d="M 75 60 C 140 60, 155 28, 225 28 L 385 28 C 455 28, 470 60, 545 60"
@@ -484,8 +484,8 @@ export function FeaturesSection({ t }: FeaturesSectionProps) {
               </div>
 
               <div>
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="m-0 text-[18px] font-semibold tracking-[-0.02em] text-[var(--ink)]">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="m-0 text-[17px] font-semibold tracking-[-0.02em] text-[var(--ink)] sm:text-[18px]">
                     {cards.pipeline.title}
                   </h3>
                   <span className="font-mono-tech shrink-0 rounded-full border border-[var(--border)] bg-[var(--btn-ghost-bg)] px-2.5 py-0.5 text-[11px] text-[var(--ink-secondary)]">

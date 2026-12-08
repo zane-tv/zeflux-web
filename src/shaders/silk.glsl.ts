@@ -54,9 +54,11 @@ void main() {
   vec3 lightAccum = bgLight;
   vec3 darkAccum = bgDark;
 
+  float maxStrandIdx = (uQuality < 0.8) ? 4.0 : 6.0;
   for (int i = 0; i < 7; i++) {
+    if (uQuality < 0.8 && i >= 5) break;
     float fi = float(i);
-    float normI = fi / 6.0;
+    float normI = fi / maxStrandIdx;
     float isOvertone = (i == 6) ? 0.68 : 1.0;
     float depthFade = mix(0.76, 1.08, normI); // subtle 3D parallax depth from back to front strands
     float energy = (0.20 + getStrandEnergy(i) * 0.92) * isOvertone;
@@ -68,8 +70,10 @@ void main() {
     float baseOffset = (normI - 0.5) * 0.40 + (uMouse.y * 0.07 * (normI - 0.35) * uMotionScale);
     float amp = (0.095 + energy * 0.25) * envX * vocalLift * mix(0.88, 1.0, uMorph);
 
-    // Phase-locked multi-harmonic ribbon spine + subtle 2D simplex silk flow + cursor eddy
-    float flowNoise = snoise2(vec2(x * 1.15 + t * 0.16, fi * 1.73 - t * 0.12)) * 0.14;
+    // Phase-locked multi-harmonic ribbon spine + subtle 2D simplex silk flow (trimmed on mobile)
+    float flowNoise = (uQuality >= 0.8)
+      ? snoise2(vec2(x * 1.15 + t * 0.16, fi * 1.73 - t * 0.12)) * 0.14
+      : sin(x * 2.1 + t * 0.42 + fi * 1.73) * cos(x * 1.35 - t * 0.31) * 0.11;
     float w1 = sin(x * freq1 * 2.08 + phase) * 0.58
       + sin(x * freq2 * 1.88 - phase * 0.74 + fi) * 0.28
       + cos(x * 6.0 + t * 2.05 * shimmerVel + fi * 2.0) * (0.045 + uTreble * 0.095)

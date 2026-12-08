@@ -68,8 +68,10 @@ export function BenchmarksSection({ atmosphere, t }: BenchmarksSectionProps) {
   const fpsHigh = useAnimatedCount(344, inView, 0);
 
   // Live Perpetual 120Hz Frametime Oscilloscope Trace
+  // Pauses cleanly when scrolled off-screen or hidden; caps mobile DPR <= 1.25
   useEffect(() => {
     const canvas = scopeCanvasRef.current;
+    const sectionEl = sectionRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -84,10 +86,15 @@ export function BenchmarksSection({ atmosphere, t }: BenchmarksSectionProps) {
     let height = 0;
     let rafId = 0;
     let phase = 0;
+    let isMobile = false;
+    let isVisible = true;
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      isMobile =
+        window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768;
+      const dprCap = isMobile ? 1.25 : 2;
+      const dpr = Math.min(window.devicePixelRatio || 1, dprCap);
       width = Math.max(1, rect.width);
       height = Math.max(1, rect.height);
       canvas.width = Math.round(width * dpr);
@@ -102,8 +109,20 @@ export function BenchmarksSection({ atmosphere, t }: BenchmarksSectionProps) {
     const isLight = atmosphere === 'light';
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let lastPush = 0;
+    let lastDraw = 0;
 
     const draw = (now: number) => {
+      if (!isVisible || document.hidden) {
+        rafId = 0;
+        return;
+      }
+
+      if (isMobile && !reduced && now - lastDraw < 32) {
+        rafId = requestAnimationFrame(draw);
+        return;
+      }
+      lastDraw = now;
+
       if (!reduced && now - lastPush > 32) {
         lastPush = now;
         phase += 0.19;
@@ -200,13 +219,46 @@ export function BenchmarksSection({ atmosphere, t }: BenchmarksSectionProps) {
 
       if (!reduced) {
         rafId = requestAnimationFrame(draw);
+      } else {
+        rafId = 0;
       }
     };
 
-    rafId = requestAnimationFrame(draw);
+    const startLoop = () => {
+      if (!rafId && isVisible && !document.hidden) {
+        rafId = requestAnimationFrame(draw);
+      }
+    };
+
+    const stopLoop = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries.some((e) => e.isIntersecting);
+        if (isVisible) startLoop();
+        else stopLoop();
+      },
+      { threshold: 0.01 }
+    );
+    io.observe(sectionEl ?? canvas);
+
+    const onVisibility = () => {
+      if (document.hidden) stopLoop();
+      else startLoop();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
+    startLoop();
     return () => {
-      cancelAnimationFrame(rafId);
+      stopLoop();
+      io.disconnect();
       ro.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [atmosphere]);
 
@@ -234,12 +286,12 @@ export function BenchmarksSection({ atmosphere, t }: BenchmarksSectionProps) {
   ];
 
   return (
-    <section id="benchmarks" ref={sectionRef} className="relative z-10 py-24 sm:py-32">
+    <section id="benchmarks" ref={sectionRef} className="relative z-10 py-14 sm:py-24 lg:py-32">
       <div className="wrap">
         {/* Heading */}
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex flex-col gap-4 sm:gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
               <p className="font-mono-tech m-0 text-[12px] font-semibold tracking-[0.16em] text-[var(--accent)] uppercase">
                 {t.benchmarks.eyebrow}
               </p>
@@ -248,54 +300,60 @@ export function BenchmarksSection({ atmosphere, t }: BenchmarksSectionProps) {
                 {t.benchmarks.hardwareTag}
               </span>
             </div>
-            <h2 className="mt-3 text-[clamp(2rem,4vw,3.35rem)] leading-[1.06] font-semibold tracking-[-0.03em] text-[var(--ink)]">
+            <h2 className="mt-2.5 text-[clamp(1.85rem,4vw,3.35rem)] leading-[1.08] font-semibold tracking-[-0.03em] text-[var(--ink)] sm:mt-3 sm:leading-[1.06]">
               {t.benchmarks.heading}
             </h2>
           </div>
-          <p className="m-0 max-w-md text-[15px] leading-[1.65] text-[var(--ink-secondary)]">
+          <p className="m-0 max-w-md text-[14.5px] leading-[1.62] text-[var(--ink-secondary)] sm:text-[15px] sm:leading-[1.65]">
             {t.benchmarks.lead}
           </p>
         </div>
 
-        {/* 4 Measured Hardware Metric Cards */}
-        <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {/* 4 Measured Hardware Metric Cards (Compact 2×2 bento on mobile, 4-col on lg) */}
+        <div className="mt-7 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-4 lg:grid-cols-4">
           {statCards.map((card) => (
-            <SpotlightCard key={card.label} className="p-5 sm:p-6">
-              <div className="flex items-center justify-between">
-                <span className="text-[13px] font-medium text-[var(--ink-secondary)]">
-                  {card.label}
-                </span>
-                <span
-                  className="h-2 w-2 rounded-full"
-                  style={{ backgroundColor: card.accent }}
-                  aria-hidden="true"
-                />
-              </div>
-              <div className="font-mono-tech mt-3 text-[clamp(1.7rem,2.6vw,2.25rem)] font-semibold tracking-[-0.03em] text-[var(--ink)]">
-                {card.value}
-              </div>
-              <div className="mt-2 text-[13px] text-[var(--ink-secondary)]">{card.detail}</div>
-              <div className="font-mono-tech mt-3 border-t border-[var(--border)] pt-2.5 text-[11px] text-[var(--ink-muted)]">
-                {card.vsLabel}
+            <SpotlightCard key={card.label} className="p-3.5 sm:p-6">
+              <div className="flex h-full flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between gap-1.5">
+                    <span className="truncate text-[12px] font-medium text-[var(--ink-secondary)] sm:text-[13px]">
+                      {card.label}
+                    </span>
+                    <span
+                      className="h-2 w-2 shrink-0 rounded-full"
+                      style={{ backgroundColor: card.accent }}
+                      aria-hidden="true"
+                    />
+                  </div>
+                  <div className="font-mono-tech mt-2 whitespace-nowrap text-[clamp(1.06rem,4.1vw,2.2rem)] font-semibold tracking-[-0.03em] text-[var(--ink)] sm:mt-3">
+                    {card.value}
+                  </div>
+                  <div className="mt-1.5 text-[11.5px] leading-[1.45] text-[var(--ink-secondary)] sm:mt-2 sm:text-[13px]">
+                    {card.detail}
+                  </div>
+                </div>
+                <div className="font-mono-tech mt-2.5 border-t border-[var(--border)] pt-2 text-[10px] leading-[1.4] text-[var(--ink-muted)] sm:mt-3 sm:pt-2.5 sm:text-[11px]">
+                  {card.vsLabel}
+                </div>
               </div>
             </SpotlightCard>
           ))}
         </div>
 
         {/* Bottom Equal-Edge Split: Comparison Bars + Live 120Hz Frametime Oscilloscope */}
-        <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:mt-5 sm:gap-5 lg:grid-cols-12">
           {/* Native vs Chrome/Electron Fill Bars */}
-          <SpotlightCard className="p-6 lg:col-span-6">
-            <h3 className="m-0 text-[17px] font-semibold tracking-[-0.02em] text-[var(--ink)]">
+          <SpotlightCard className="p-4 sm:p-6 lg:col-span-6">
+            <h3 className="m-0 text-[16px] font-semibold tracking-[-0.02em] text-[var(--ink)] sm:text-[17px]">
               {t.benchmarks.compareTitle}
             </h3>
 
-            <div className="mt-5 flex flex-col gap-5">
+            <div className="mt-4 flex flex-col gap-4 sm:mt-5 sm:gap-5">
               {t.benchmarks.compareRows.map((row) => (
                 <div key={row.label}>
-                  <div className="mb-2 flex items-center justify-between text-[13px]">
+                  <div className="mb-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[12.5px] sm:text-[13px]">
                     <span className="font-medium text-[var(--ink)]">{row.label}</span>
-                    <div className="font-mono-tech flex items-center gap-3 text-[12px]">
+                    <div className="font-mono-tech flex items-center gap-2.5 text-[11px] sm:gap-3 sm:text-[12px]">
                       <span className="font-semibold text-[var(--accent)]">
                         Zeflux {row.zeflux}
                       </span>
@@ -322,12 +380,12 @@ export function BenchmarksSection({ atmosphere, t }: BenchmarksSectionProps) {
           </SpotlightCard>
 
           {/* Live 120 Hz Frametime Oscilloscope */}
-          <SpotlightCard className="p-6 lg:col-span-6">
+          <SpotlightCard className="p-4 sm:p-6 lg:col-span-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div className="flex items-center gap-2">
                   <Activity className="h-4 w-4 text-[var(--status-ok)]" aria-hidden="true" />
-                  <h3 className="m-0 text-[17px] font-semibold tracking-[-0.02em] text-[var(--ink)]">
+                  <h3 className="m-0 text-[16px] font-semibold tracking-[-0.02em] text-[var(--ink)] sm:text-[17px]">
                     {t.benchmarks.scopeTitle}
                   </h3>
                 </div>
@@ -336,7 +394,7 @@ export function BenchmarksSection({ atmosphere, t }: BenchmarksSectionProps) {
                 </p>
               </div>
               <span
-                className="font-mono-tech rounded-full border px-2.5 py-1 text-[11px] font-semibold text-[var(--status-ok)]"
+                className="font-mono-tech rounded-full border px-2.5 py-1 text-[10.5px] font-semibold text-[var(--status-ok)] sm:text-[11px]"
                 style={{
                   backgroundColor: 'var(--status-ok-bg)',
                   borderColor: 'var(--status-ok-border)',
@@ -346,11 +404,11 @@ export function BenchmarksSection({ atmosphere, t }: BenchmarksSectionProps) {
               </span>
             </div>
 
-            <div className="mt-5 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg-subtle)]/65 p-3">
+            <div className="mt-4 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg-subtle)]/65 p-2.5 sm:mt-5 sm:p-3">
               <canvas
                 ref={scopeCanvasRef}
                 aria-label="Live 120Hz frametime oscilloscope trace"
-                className="block h-[184px] w-full"
+                className="block h-[156px] w-full sm:h-[184px]"
               />
             </div>
 

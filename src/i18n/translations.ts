@@ -121,6 +121,7 @@ export interface TranslationSchema {
     heading: string;
     lead: string;
     detectedBadge: string;
+    mobileDesktopNotice: string;
     releaseLabel: string;
     allReleases: string;
     sourceCode: string;
@@ -341,6 +342,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       heading: 'Install Zeflux in seconds.',
       lead: '99% native Rust YouTube engine with ffmpeg bundled — zero Python, ~49 MB DMG (-42% lighter). Install once and play in ~347 ms with verified SHA-256 checksums.',
       detectedBadge: 'This device',
+      mobileDesktopNotice: 'Desktop app for macOS, Windows & Linux',
       releaseLabel: 'Release',
       allReleases: 'All Releases & SHA256SUMS',
       sourceCode: 'View Source on GitHub',
@@ -560,6 +562,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       heading: 'Cài đặt Zeflux trong vài giây.',
       lead: 'Engine YouTube 99% Rust gốc tích hợp sẵn ffmpeg — không Python, bản cài DMG ~49 MB (nhẹ hơn 42%). Mở là phát trong ~347 ms kèm mã kiểm chứng SHA-256.',
       detectedBadge: 'Thiết bị này',
+      mobileDesktopNotice: 'Ứng dụng máy tính cho macOS, Windows & Linux',
       releaseLabel: 'Phiên bản',
       allReleases: 'Tất cả bản phát hành & SHA256SUMS',
       sourceCode: 'Xem mã nguồn trên GitHub',

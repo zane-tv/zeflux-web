@@ -168,6 +168,43 @@ export class ZefluxAudioEngine implements IZefluxAudioEngine {
   private beatEnvelope = 0;
   private smoothLufs = -15.2;
   private lastSampleTime = 0;
+  private iosSessionPrimed = false;
+
+  // Bound iOS Safari interruption / visibility recovery listeners
+  private readonly handleContextStateChange = (): void => {
+    const ctx = this.ctx;
+    if (!ctx || this.disposed) return;
+    const state = ctx.state as string;
+    if (state === 'interrupted') {
+      // Pause lookahead scheduler while iOS holds an audio interruption (call / app switch)
+      if (this.schedulerId !== null) {
+        window.clearInterval(this.schedulerId);
+        this.schedulerId = null;
+      }
+      return;
+    }
+    if (this.running && state === 'running') {
+      this.ensureSchedulerRunning(ctx);
+    }
+  };
+
+  private readonly handleVisibilityResume = (): void => {
+    if (this.disposed || !this.running || document.visibilityState !== 'visible') return;
+    const ctx = this.ctx;
+    if (!ctx) return;
+    if (this.isResumableState(ctx.state)) {
+      ctx
+        .resume()
+        .then(() => {
+          if (!this.disposed && this.running && this.ctx === ctx && ctx.state === 'running') {
+            this.ensureSchedulerRunning(ctx);
+          }
+        })
+        .catch(() => {
+          // Ignore mobile autoplay restriction until next direct touch gesture
+        });
+    }
+  };
 
   public isRunning(): boolean {
     return this.running;
@@ -177,7 +214,12 @@ export class ZefluxAudioEngine implements IZefluxAudioEngine {
     if (this.disposed) return;
 
     if (!this.ctx) {
-      this.initGraph();
+      try {
+        this.initGraph();
+      } catch {
+        this.running = false;
+        return;
+      }
     }
 
     const ctx = this.ctx;
@@ -188,10 +230,22 @@ export class ZefluxAudioEngine implements IZefluxAudioEngine {
       this.suspendTimeoutId = null;
     }
 
-    if (ctx.state === 'suspended') {
-      await ctx.resume();
+    // Synchronously unlock iOS Safari / Android touch audio session inside the direct gesture
+    this.primeIosAudioSession(ctx);
+
+    if (this.isResumableState(ctx.state)) {
+      try {
+        await ctx.resume();
+      } catch {
+        this.running = false;
+        return;
+      }
     }
     if (this.disposed || this.ctx !== ctx) return;
+    if ((ctx.state as string) !== 'running') {
+      this.running = false;
+      return;
+    }
 
     this.running = true;
 
@@ -206,15 +260,7 @@ export class ZefluxAudioEngine implements IZefluxAudioEngine {
     this.applyAmbientImmediate();
 
     // Start musical lookahead scheduler
-    this.nextChordTime = now + 0.04;
-    this.nextStepTime = now + 0.04;
-    this.scheduleLoop();
-
-    if (this.schedulerId === null) {
-      this.schedulerId = window.setInterval(() => {
-        this.scheduleLoop();
-      }, 110);
-    }
+    this.ensureSchedulerRunning(ctx);
   }
 
   public stop(): void {
@@ -239,13 +285,12 @@ export class ZefluxAudioEngine implements IZefluxAudioEngine {
     }
 
     // Suspend cleanly after fade-out so zero CPU is used while muted
-    if (this.suspendTimeoutId !== null) {
-      window.clearTimeout(this.suspendTimeoutId);
-    }
     this.suspendTimeoutId = window.setTimeout(() => {
       this.suspendTimeoutId = null;
       if (!this.running && this.ctx && this.ctx.state === 'running') {
-        void this.ctx.suspend();
+        this.ctx.suspend().catch(() => {
+          // Ignore suspend errors during mobile teardown or interruption
+        });
       }
     }, 220);
   }
@@ -318,10 +363,16 @@ export class ZefluxAudioEngine implements IZefluxAudioEngine {
     }
     this.ambientSources = [];
 
+    document.removeEventListener('visibilitychange', this.handleVisibilityResume);
+
     if (this.ctx) {
-      void this.ctx.close();
+      this.ctx.removeEventListener('statechange', this.handleContextStateChange);
+      this.ctx.close().catch(() => {
+        // Ignore already-closed AudioContext on mobile unload
+      });
       this.ctx = null;
     }
+    this.iosSessionPrimed = false;
     this.eqNodes = [];
     this.analyser = null;
     this.synthBus = null;
@@ -329,12 +380,51 @@ export class ZefluxAudioEngine implements IZefluxAudioEngine {
     this.ambientGains = { vinyl: null, rain: null, brown: null };
   }
 
+  private isResumableState(state: AudioContextState | string): boolean {
+    return state === 'suspended' || state === 'interrupted';
+  }
+
+  private primeIosAudioSession(ctx: AudioContext): void {
+    if (this.iosSessionPrimed) return;
+    try {
+      const silentBuf = ctx.createBuffer(1, 1, 22050);
+      const src = ctx.createBufferSource();
+      src.buffer = silentBuf;
+      src.connect(ctx.destination);
+      src.start(0);
+      this.iosSessionPrimed = true;
+    } catch {
+      // Ignore if AudioContext cannot start silent unlock buffer yet
+    }
+  }
+
+  private ensureSchedulerRunning(ctx: AudioContext): void {
+    const now = ctx.currentTime;
+    if (this.nextChordTime < now - 0.1 || this.nextChordTime > now + CHORD_DURATION_SEC * 2) {
+      this.nextChordTime = now + 0.04;
+    }
+    if (this.nextStepTime < now - 0.1 || this.nextStepTime > now + STEP_DURATION_SEC * 4) {
+      this.nextStepTime = now + 0.04;
+    }
+    this.scheduleLoop();
+    if (this.schedulerId === null) {
+      this.schedulerId = window.setInterval(() => {
+        this.scheduleLoop();
+      }, 110);
+    }
+  }
+
   private initGraph(): void {
     const AudioCtx =
       window.AudioContext ||
-      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) {
+      return;
+    }
     const ctx = new AudioCtx();
     this.ctx = ctx;
+    ctx.addEventListener('statechange', this.handleContextStateChange);
+    document.addEventListener('visibilitychange', this.handleVisibilityResume);
 
     // Musical synth bus + gentle stereo echo send for studio width
     const synthBus = ctx.createGain();

@@ -42,8 +42,12 @@ float triAuroraDensity(vec2 pIn, mat2 rotTime) {
   rz += tri(p.x + tri(p.y)) * 0.42;
   p = -(m2 * p);
 
-  // Octave 3: fine luminous filament detail along curtain crest
-  rz += tri(p.x * 1.48 + tri(p.y * 1.48)) * 0.19;
+  // Octave 3: fine luminous filament detail along curtain crest (trimmed on mobile GPUs)
+  if (uQuality >= 0.8) {
+    rz += tri(p.x * 1.48 + tri(p.y * 1.48)) * 0.19;
+  } else {
+    rz += 0.048;
+  }
 
   // Bounded-derivative C1 ribbon isolation (sharp curtain pleats, velvety clear sky corridors)
   float ribbonCore = clamp((0.238 - rz) * 5.6, 0.0, 1.0);
@@ -132,7 +136,9 @@ vec4 marchPolarAurora(
   float densityAcc = 0.0;
   float avgR = 0.0;
 
-  float fSteps = isWater ? 8.0 : 14.0;
+  float fSteps = isWater
+    ? ((uQuality < 0.8) ? 6.0 : 8.0)
+    : ((uQuality < 0.8) ? 9.0 : 14.0);
   float invSteps = 1.0 / fSteps;
   float heightSpan = 1.06 + subE * 0.28 + beatE * 0.15;
   float rdDenom = max(rd.y * 1.90 + 0.34, 0.08);
@@ -140,7 +146,7 @@ vec4 marchPolarAurora(
   float audioGain = (0.96 + barkX * 0.62 + rmsE * 0.28 + vocalE * 0.28) * invSteps * 4.45;
 
   for (int i = 0; i < 14; i++) {
-    if (isWater && i >= 8) break;
+    if (float(i) >= fSteps) break;
     float altFrac = (float(i) + jitter) * invSteps;
 
     // Quadratic altitude spacing concentrates samples on bright ionized lower rim
@@ -265,7 +271,9 @@ void main() {
     if (!isWater && p.y > 0.02 && auroraDen < 0.72) {
       vec2 starUv = vec2(atan(rd.x, rd.z), asin(clamp(rd.y, -1.0, 1.0)));
       vec3 starsA = sampleStarLayer(starUv, 66.0, 0.956, uTime * uMotionScale);
-      vec3 starsB = sampleStarLayer(starUv + vec2(1.7, 2.3), 124.0, 0.968, uTime * 1.15 * uMotionScale);
+      vec3 starsB = (uQuality >= 0.8)
+        ? sampleStarLayer(starUv + vec2(1.7, 2.3), 124.0, 0.968, uTime * 1.15 * uMotionScale)
+        : vec3(0.0);
       float starVis = sstep(0.02, 0.20, p.y) * (1.0 - clamp(auroraDen * 1.38, 0.0, 1.0));
       skyDark += (starsA * 1.02 + starsB * 0.66) * starVis;
     }

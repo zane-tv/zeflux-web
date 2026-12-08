@@ -30,6 +30,7 @@ uniform float uTreble;
 uniform float uRms;
 uniform float uBeat;
 uniform float uMotionScale;
+uniform float uQuality;
 uniform sampler2D uSpectrumTex;
 
 // Zeflux Tri-Atmosphere & Brand Palette Constants (sRGB 0..1)

@@ -38,7 +38,7 @@ export function HeroSection({
   return (
     <section
       id="top"
-      className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden pt-20 sm:pt-24"
+      className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden pt-[calc(4.75rem+env(safe-area-inset-top))] sm:pt-24"
     >
       {/* Full-bleed live Three.js / GLSL Shader + Pulse Vector Canvas */}
       <div className="absolute inset-0 z-0">
@@ -68,13 +68,13 @@ export function HeroSection({
       </div>
 
       {/* Main Hero Content */}
-      <div className="wrap relative z-10 flex flex-1 flex-col justify-center py-6 sm:py-8">
-        <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
+      <div className="wrap relative z-10 flex flex-1 flex-col justify-center py-5 sm:py-8">
+        <div className="grid grid-cols-1 items-end gap-6 sm:gap-8 lg:grid-cols-12">
           {/* Left Editorial Column */}
           <div className="lg:col-span-7 xl:col-span-7">
             {/* Live Version + Category Pill */}
-            <div className="hero-enter mb-5 inline-flex flex-wrap items-center gap-2.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-glass-strong)] px-3.5 py-1.5 backdrop-blur-xl">
-              <span className="relative flex h-2 w-2" aria-hidden="true">
+            <div className="hero-enter mb-4 inline-flex max-w-full flex-wrap items-center gap-x-2.5 gap-y-1 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-glass-strong)] px-3 py-1.5 backdrop-blur-xl sm:mb-5 sm:rounded-full sm:px-3.5">
+              <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
               </span>
@@ -82,20 +82,20 @@ export function HeroSection({
                 href={release.htmlUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="font-mono-tech text-[12px] font-semibold text-[var(--ink)] no-underline hover:text-[var(--accent)]"
+                className="font-mono-tech shrink-0 text-[12px] font-semibold text-[var(--ink)] no-underline hover:text-[var(--accent)]"
               >
                 {release.version}
               </a>
-              <span className="h-3 w-px bg-[var(--border-strong)]" aria-hidden="true" />
-              <span className="text-[12px] font-medium text-[var(--ink-secondary)]">
+              <span className="h-3 w-px shrink-0 bg-[var(--border-strong)]" aria-hidden="true" />
+              <span className="text-[11.5px] font-medium text-[var(--ink-secondary)] sm:text-[12px]">
                 {t.hero.eyebrow}
               </span>
             </div>
 
             {/* Monumental Editorial Display Heading */}
-            <h1 className="hero-enter-d1 m-0 text-[clamp(2.35rem,5.15vw,4.65rem)] leading-[1.03] font-semibold tracking-[-0.035em] text-[var(--ink)]">
+            <h1 className="hero-enter-d1 m-0 text-[clamp(2.1rem,5.15vw,4.65rem)] leading-[1.09] font-semibold tracking-[-0.035em] text-[var(--ink)] sm:leading-[1.03]">
               <span className="block">{t.hero.headlineLine1}</span>
-              <span className="font-display block font-normal italic tracking-[-0.01em] text-[var(--accent)]">
+              <span className="font-display block py-0.5 font-normal italic tracking-[-0.01em] text-[var(--accent)] sm:py-0">
                 {t.hero.headlineItalic}
               </span>
               <span className="block text-[0.72em] font-medium tracking-[-0.03em] text-[var(--ink-secondary)]">
@@ -104,19 +104,21 @@ export function HeroSection({
             </h1>
 
             {/* Concrete Lead Copy */}
-            <p className="hero-enter-d2 mt-5 max-w-[56ch] text-[15.5px] leading-[1.62] text-[var(--ink-secondary)] sm:text-[16.5px]">
+            <p className="hero-enter-d2 mt-4 max-w-[56ch] text-[14.5px] leading-[1.62] text-[var(--ink-secondary)] sm:mt-5 sm:text-[16.5px]">
               {t.hero.lead}
             </p>
 
             {/* Primary & Secondary Actions (Max 2 Hero Actions) */}
-            <div className="hero-enter-d3 mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="hero-enter-d3 mt-6 flex flex-col gap-2.5 sm:mt-7 sm:flex-row sm:items-center sm:gap-3">
               <MagneticButton
                 href="#download"
-                className="min-h-[48px] gap-2.5 rounded-full bg-[var(--btn-primary-bg)] px-6 py-3 text-[14px] font-semibold text-[var(--btn-primary-fg)] no-underline shadow-lg hover:bg-[var(--btn-primary-hover)]"
+                className="min-h-[48px] w-full gap-2.5 rounded-full bg-[var(--btn-primary-bg)] px-6 py-3 text-[14px] font-semibold text-[var(--btn-primary-fg)] no-underline shadow-lg hover:bg-[var(--btn-primary-hover)] sm:w-auto"
               >
-                <Download className="h-4 w-4" aria-hidden="true" />
+                <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>
-                  {t.hero.ctaDownloadFor} {platform.shortLabel}
+                  {platform.isMobile
+                    ? t.hero.ctaDownloadGeneric
+                    : `${t.hero.ctaDownloadFor} ${platform.shortLabel}`}
                 </span>
                 <span className="font-mono-tech rounded-full bg-current/12 px-2 py-0.5 text-[11px] opacity-80">
                   {release.version}
@@ -125,16 +127,16 @@ export function HeroSection({
 
               <MagneticButton
                 href="#studio"
-                className="glass-panel min-h-[48px] gap-2 rounded-full px-6 py-3 text-[14px] font-medium text-[var(--ink)] no-underline hover:border-[var(--border-strong)] hover:bg-[var(--bg-glass-strong)]"
+                className="glass-panel min-h-[48px] w-full gap-2 rounded-full px-6 py-3 text-[14px] font-medium text-[var(--ink)] no-underline hover:border-[var(--border-strong)] hover:bg-[var(--bg-glass-strong)] sm:w-auto"
               >
-                <Sliders className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+                <Sliders className="h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
                 <span>{t.hero.ctaExploreStudio}</span>
-                <ArrowDownRight className="h-4 w-4 opacity-60" aria-hidden="true" />
+                <ArrowDownRight className="h-4 w-4 shrink-0 opacity-60" aria-hidden="true" />
               </MagneticButton>
             </div>
 
             {/* Hard Measured Facts Strip */}
-            <div className="hero-enter-d3 mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+            <div className="hero-enter-d3 mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 sm:mt-5 sm:gap-x-5 sm:gap-y-2">
               {t.hero.facts.map((fact, idx) => (
                 <div
                   key={fact}
@@ -160,18 +162,18 @@ export function HeroSection({
 
           {/* Right Floating Interactive Instrument Dock */}
           <div className="hero-enter-d3 lg:col-span-5 xl:col-span-5 lg:flex lg:justify-end">
-            <div className="glass-panel-strong w-full max-w-[430px] rounded-[26px] p-4 sm:p-5">
-              <div className="mb-3 flex items-center justify-between gap-2">
+            <div className="glass-panel-strong w-full max-w-[430px] rounded-[24px] p-3.5 sm:rounded-[26px] sm:p-5">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <span
-                    className="h-2 w-2 rounded-full bg-[var(--accent)]"
+                    className="h-2 w-2 shrink-0 rounded-full bg-[var(--accent)]"
                     aria-hidden="true"
                   />
-                  <span className="font-mono-tech text-[11px] font-semibold tracking-[0.12em] text-[var(--ink-secondary)] uppercase">
+                  <span className="font-mono-tech text-[10.5px] font-semibold tracking-[0.12em] text-[var(--ink-secondary)] uppercase sm:text-[11px]">
                     {t.hero.dockLabel}
                   </span>
                 </div>
-                <span className="font-mono-tech rounded-full border border-[var(--border)] bg-[var(--btn-ghost-bg)] px-2.5 py-0.5 text-[11px] text-[var(--ink-secondary)]">
+                <span className="font-mono-tech rounded-full border border-[var(--border)] bg-[var(--btn-ghost-bg)] px-2.5 py-0.5 text-[10.5px] text-[var(--ink-secondary)] sm:text-[11px]">
                   {t.visualizers[visualizer].tag} · {t.visualizers[visualizer].vram}
                 </span>
               </div>
@@ -180,7 +182,7 @@ export function HeroSection({
               <div
                 role="tablist"
                 aria-label="Live shader instrument"
-                className="grid grid-cols-4 gap-1.5 rounded-2xl border border-[var(--border)] bg-[var(--btn-ghost-bg)] p-1"
+                className="grid grid-cols-4 gap-1 rounded-2xl border border-[var(--border)] bg-[var(--btn-ghost-bg)] p-1 sm:gap-1.5"
               >
                 {VISUALIZER_MODES.map((modeId) => {
                   const active = visualizer === modeId;
@@ -192,7 +194,7 @@ export function HeroSection({
                       role="tab"
                       aria-selected={active}
                       onClick={() => onVisualizerChange(modeId)}
-                      className={`relative flex min-h-[44px] flex-col items-center justify-center rounded-xl px-2 py-2 text-center transition-colors ${
+                      className={`relative flex min-h-[44px] flex-col items-center justify-center rounded-xl px-1 py-2 text-center transition-colors active:scale-[0.97] sm:px-2 ${
                         active
                           ? 'text-[var(--ink)]'
                           : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'

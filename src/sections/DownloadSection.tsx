@@ -1,4 +1,4 @@
-import { Download, ExternalLink } from 'lucide-react';
+import { Download, ExternalLink, Laptop } from 'lucide-react';
 import type { DetectedPlatform } from '../data/usePlatform';
 import type { ReleaseInfo } from '../data/useReleaseInfo';
 import type { PlatformId } from '../data/zefluxData';
@@ -91,12 +91,15 @@ export function DownloadSection({ platform, release, t }: DownloadSectionProps) 
   ];
 
   return (
-    <section id="download" className="relative z-10 pt-24 pb-12 sm:pt-32 sm:pb-16">
+    <section
+      id="download"
+      className="safe-pb-footer relative z-10 pt-14 sm:pt-24 sm:pb-16 lg:pt-32"
+    >
       <div className="wrap">
         {/* Heading */}
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex flex-col gap-4 sm:gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
               <p className="font-mono-tech m-0 text-[12px] font-semibold tracking-[0.16em] text-[var(--accent)] uppercase">
                 {t.download.eyebrow}
               </p>
@@ -104,24 +107,32 @@ export function DownloadSection({ platform, release, t }: DownloadSectionProps) 
                 {t.download.releaseLabel} {release.version}
               </span>
             </div>
-            <h2 className="mt-3 text-[clamp(2rem,4vw,3.35rem)] leading-[1.06] font-semibold tracking-[-0.03em] text-[var(--ink)]">
+            <h2 className="mt-2.5 text-[clamp(1.85rem,4vw,3.35rem)] leading-[1.08] font-semibold tracking-[-0.03em] text-[var(--ink)] sm:mt-3 sm:leading-[1.06]">
               {t.download.heading}
             </h2>
           </div>
-          <p className="m-0 max-w-md text-[15px] leading-[1.65] text-[var(--ink-secondary)]">
+          <p className="m-0 max-w-md text-[14.5px] leading-[1.62] text-[var(--ink-secondary)] sm:text-[15px] sm:leading-[1.65]">
             {t.download.lead}
           </p>
         </div>
 
-        {/* 3 Spotlight Platform Cards (Auto-OS Highlighted) */}
-        <div className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-3">
+        {/* Helpful subtle notice pill on mobile/tablet visitors (iOS / Android) */}
+        {platform.isMobile && (
+          <div className="mt-5 inline-flex max-w-full items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-glass)] px-3.5 py-1.5 text-[12px] font-medium text-[var(--ink-secondary)]">
+            <Laptop className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+            <span>{t.download.mobileDesktopNotice}</span>
+          </div>
+        )}
+
+        {/* 3 Spotlight Platform Cards (Auto-OS Highlighted on Desktop) */}
+        <div className="mt-6 grid grid-cols-1 gap-4 sm:mt-10 sm:gap-5 lg:grid-cols-3">
           {cards.map((card) => {
-            const isDetected = platform.os === card.id;
+            const isDetected = !platform.isMobile && platform.os === card.id;
 
             return (
               <SpotlightCard
                 key={card.id}
-                className={`p-6 ${
+                className={`p-5 sm:p-6 ${
                   isDetected ? 'border-[var(--border-accent)] ring-1 ring-[var(--accent)]/25' : ''
                 }`}
               >
@@ -221,7 +232,7 @@ export function DownloadSection({ platform, release, t }: DownloadSectionProps) 
         </div>
 
         {/* Minimal Editorial Footer */}
-        <footer className="mt-20 border-t border-[var(--border)] pt-8">
+        <footer className="mt-12 border-t border-[var(--border)] pt-7 sm:mt-20 sm:pt-8">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
               <ZefluxLogo size={24} className="shrink-0 text-[var(--ink)]" />

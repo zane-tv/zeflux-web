@@ -49,6 +49,7 @@ export function App() {
   const audioEngineRef = useRef<ZefluxAudioEngine | null>(null);
 
   // Initialize shared procedural synth + live FFT frame sampler
+  // Pauses cleanly when hidden and paces at 30fps on mobile to match mobile WebGL budget
   useEffect(() => {
     const engine = new ZefluxAudioEngine();
     audioEngineRef.current = engine;
@@ -58,17 +59,47 @@ export function App() {
     engine.setAmbient('brown', ambientLevels.brown);
 
     let rafId = 0;
+    let lastSample = 0;
     const t0 = performance.now();
 
+    const isMobileViewport = () =>
+      window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768;
+
     const loop = (now: number) => {
-      const elapsedSec = (now - t0) / 1000;
-      engine.sampleFrame(elapsedSec, audioFrameRef.current);
+      if (document.hidden) {
+        rafId = 0;
+        return;
+      }
+      if (!isMobileViewport() || now - lastSample >= 30) {
+        lastSample = now;
+        const elapsedSec = (now - t0) / 1000;
+        engine.sampleFrame(elapsedSec, audioFrameRef.current);
+      }
       rafId = requestAnimationFrame(loop);
     };
 
-    rafId = requestAnimationFrame(loop);
+    const startLoop = () => {
+      if (!rafId && !document.hidden) {
+        rafId = requestAnimationFrame(loop);
+      }
+    };
+
+    const onVisibility = () => {
+      if (document.hidden) {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      } else {
+        startLoop();
+      }
+    };
+
+    document.addEventListener('visibilitychange', onVisibility);
+    startLoop();
     return () => {
-      cancelAnimationFrame(rafId);
+      if (rafId) cancelAnimationFrame(rafId);
+      document.removeEventListener('visibilitychange', onVisibility);
       engine.dispose();
       audioEngineRef.current = null;
     };
