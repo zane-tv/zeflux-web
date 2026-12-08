@@ -93,7 +93,7 @@ export function DownloadSection({ platform, release, t }: DownloadSectionProps) 
   return (
     <section
       id="download"
-      className="safe-pb-footer relative z-10 pt-14 sm:pt-24 sm:pb-16 lg:pt-32"
+      className="safe-pb-footer relative z-10 scroll-mt-24 pt-14 sm:pt-24 sm:pb-16 lg:pt-32"
     >
       <div className="wrap">
         {/* Heading */}

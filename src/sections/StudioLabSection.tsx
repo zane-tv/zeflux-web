@@ -327,7 +327,7 @@ export function StudioLabSection({
   }, [audioRef, atmosphere]);
 
   return (
-    <section id="studio" ref={sectionRef} className="relative z-10 py-14 sm:py-24 lg:py-32">
+    <section id="studio" ref={sectionRef} className="relative z-10 scroll-mt-24 py-14 sm:py-24 lg:py-32">
       <div className="wrap">
         {/* Heading */}
         <div className="flex flex-col gap-4 sm:gap-5 lg:flex-row lg:items-end lg:justify-between">
@@ -384,7 +384,7 @@ export function StudioLabSection({
             {/* Animated Preset Pills (Horizontal snap strip on mobile, wrap on sm+) */}
             <div className="mt-4 flex items-center justify-between gap-2">
               <div
-                className="no-scrollbar -mx-1 flex snap-x flex-nowrap gap-1.5 overflow-x-auto px-1 pb-0.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
+                className="no-scrollbar -mx-1 flex min-w-0 flex-1 snap-x flex-nowrap gap-1.5 overflow-x-auto px-1 pr-6 pb-0.5 [mask-image:linear-gradient(to_right,#000_85%,transparent)] sm:mx-0 sm:flex-initial sm:flex-wrap sm:overflow-visible sm:px-0 sm:pr-0 sm:pb-0 sm:[mask-image:none]"
                 role="group"
                 aria-label="EQ Presets"
               >

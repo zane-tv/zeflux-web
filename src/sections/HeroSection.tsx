@@ -57,12 +57,23 @@ export function HeroSection({
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
+          className="pointer-events-none absolute inset-0 hidden lg:block"
           style={{
             background:
               atmosphere === 'light'
                 ? 'radial-gradient(ellipse 56% 74% at 24% 48%, rgba(246, 244, 239, 0.84) 0%, rgba(246, 244, 239, 0.42) 38%, transparent 68%)'
                 : 'radial-gradient(ellipse 56% 74% at 24% 48%, rgba(9, 10, 12, 0.72) 0%, rgba(9, 10, 12, 0.28) 38%, transparent 68%)',
+          }}
+        />
+        {/* Mobile text-column legibility veil softening bright shader center behind headline & lead */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 lg:hidden"
+          style={{
+            background:
+              atmosphere === 'light'
+                ? 'linear-gradient(180deg, rgba(246, 244, 239, 0.68) 0%, rgba(246, 244, 239, 0.78) 36%, rgba(246, 244, 239, 0.56) 64%, rgba(246, 244, 239, 0.82) 100%)'
+                : 'linear-gradient(180deg, rgba(9, 10, 12, 0.48) 0%, rgba(9, 10, 12, 0.64) 36%, rgba(9, 10, 12, 0.46) 66%, rgba(9, 10, 12, 0.78) 100%)',
           }}
         />
       </div>

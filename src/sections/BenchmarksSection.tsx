@@ -286,7 +286,7 @@ export function BenchmarksSection({ atmosphere, t }: BenchmarksSectionProps) {
   ];
 
   return (
-    <section id="benchmarks" ref={sectionRef} className="relative z-10 py-14 sm:py-24 lg:py-32">
+    <section id="benchmarks" ref={sectionRef} className="relative z-10 scroll-mt-24 py-14 sm:py-24 lg:py-32">
       <div className="wrap">
         {/* Heading */}
         <div className="flex flex-col gap-4 sm:gap-5 lg:flex-row lg:items-end lg:justify-between">

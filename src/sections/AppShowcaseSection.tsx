@@ -51,7 +51,7 @@ export function AppShowcaseSection({
   };
 
   return (
-    <section id="showcase" className="relative z-10 py-14 sm:py-24 lg:py-32">
+    <section id="showcase" className="relative z-10 scroll-mt-24 py-14 sm:py-24 lg:py-32">
       <div className="wrap">
         {/* Section Heading */}
         <div className="flex flex-col gap-4 sm:gap-5 lg:flex-row lg:items-end lg:justify-between">
@@ -73,7 +73,7 @@ export function AppShowcaseSection({
           <div
             role="tablist"
             aria-label="Zeflux interface views"
-            className="no-scrollbar -mx-1 flex snap-x flex-nowrap gap-1.5 overflow-x-auto px-1 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
+            className="no-scrollbar -mx-1 flex snap-x flex-nowrap gap-1.5 overflow-x-auto px-1 pr-8 pb-1 [mask-image:linear-gradient(to_right,#000_88%,transparent)] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pr-0 sm:pb-0 sm:[mask-image:none]"
           >
             {t.showcase.items.map((item) => {
               const selected = item.id === activeMedia.id;
