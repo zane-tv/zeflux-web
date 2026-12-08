@@ -62,9 +62,9 @@ export function BenchmarksSection({ atmosphere, t }: BenchmarksSectionProps) {
     return () => io.disconnect();
   }, []);
 
-  const startupCount = useAnimatedCount(342.5, inView, 1);
-  const memCount = useAnimatedCount(288, inView, 0);
-  const cpuCount = useAnimatedCount(0.3, inView, 1);
+  const startupCount = useAnimatedCount(347, inView, 0);
+  const memCount = useAnimatedCount(199, inView, 0);
+  const cpuCount = useAnimatedCount(0.4, inView, 1);
   const fpsHigh = useAnimatedCount(344, inView, 0);
 
   // Live Perpetual 120Hz Frametime Oscilloscope Trace
@@ -222,7 +222,7 @@ export function BenchmarksSection({ atmosphere, t }: BenchmarksSectionProps) {
       ...t.benchmarks.cards.memory,
     },
     {
-      value: `${cpuCount}%`,
+      value: `0.0–${cpuCount}%`,
       accent: 'var(--mint)',
       ...t.benchmarks.cards.idleCpu,
     },
