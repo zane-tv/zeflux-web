@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { AmbientLayerId, AtmosphereId, LiveAudioFrame, Locale, VisualizerId } from './types/studio';
+import type { AmbientLayerId, AtmosphereId, LiveAudioFrame, Locale, SceneId } from './types/studio';
 import { createEmptyAudioFrame } from './types/studio';
 import { TRANSLATIONS } from './i18n/translations';
 import { EQ_PRESETS } from './data/zefluxData';
 import { usePlatform } from './data/usePlatform';
 import { useReleaseInfo } from './data/useReleaseInfo';
 import { ZefluxAudioEngine } from './engine/audioSynth';
-import { CursorSpotlight } from './components/CursorSpotlight';
+import { useCinemaMotion } from './engine/useCinemaMotion';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './sections/HeroSection';
 import { AppShowcaseSection } from './sections/AppShowcaseSection';
@@ -22,7 +22,8 @@ const THEME_COLORS: Record<AtmosphereId, string> = {
 };
 
 const ATMOSPHERE_CYCLE: AtmosphereId[] = ['obsidian', 'dark-glass', 'light'];
-const VISUALIZER_HOTKEYS: Record<string, VisualizerId> = {
+const SCENE_HOTKEYS: Record<string, SceneId> = {
+  '0': 'cinema',
   '1': 'orb',
   '2': 'silk',
   '3': 'aurora',
@@ -32,7 +33,9 @@ const VISUALIZER_HOTKEYS: Record<string, VisualizerId> = {
 export function App() {
   const [atmosphere, setAtmosphere] = useState<AtmosphereId>('obsidian');
   const [locale, setLocale] = useState<Locale>('en');
-  const [visualizer, setVisualizer] = useState<VisualizerId>('orb');
+  const [scene, setScene] = useState<SceneId>('cinema');
+  const [motionPaused, setMotionPaused] = useCinemaMotion();
+  const [audioError, setAudioError] = useState(false);
   const [isSoundLive, setIsSoundLive] = useState(false);
   const [eqGains, setEqGains] = useState<number[]>(() => [...EQ_PRESETS.warm]);
   const [ambientLevels, setAmbientLevels] = useState<Record<AmbientLayerId, number>>({
@@ -58,6 +61,16 @@ export function App() {
     engine.setAmbient('rain', ambientLevels.rain);
     engine.setAmbient('brown', ambientLevels.brown);
 
+    return () => {
+      engine.dispose();
+      audioEngineRef.current = null;
+    };
+  }, []);
+
+  const needsFrames = isSoundLive || (scene !== 'cinema' && !motionPaused);
+  useEffect(() => {
+    const engine = audioEngineRef.current;
+    if (!needsFrames || !engine) return;
     let rafId = 0;
     let lastSample = 0;
     const t0 = performance.now();
@@ -100,12 +113,8 @@ export function App() {
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
       document.removeEventListener('visibilitychange', onVisibility);
-      engine.dispose();
-      audioEngineRef.current = null;
     };
-    // Initial mount setup only; live updates flow through handlers below
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [needsFrames]);
 
   // Sync HTML attributes, title, and mobile browser theme-color
   useEffect(() => {
@@ -139,8 +148,8 @@ export function App() {
           const idx = ATMOSPHERE_CYCLE.indexOf(prev);
           return ATMOSPHERE_CYCLE[(idx + 1) % ATMOSPHERE_CYCLE.length];
         });
-      } else if (VISUALIZER_HOTKEYS[e.key]) {
-        setVisualizer(VISUALIZER_HOTKEYS[e.key]);
+      } else if (SCENE_HOTKEYS[e.key]) {
+        setScene(SCENE_HOTKEYS[e.key]);
       }
     };
 
@@ -151,22 +160,20 @@ export function App() {
   const handleToggleSound = useCallback(async () => {
     const engine = audioEngineRef.current;
     if (!engine) return;
+    setAudioError(false);
     if (engine.isRunning()) {
       engine.stop();
       setIsSoundLive(false);
     } else {
       try {
         await engine.start();
-        engine.setEqGains(eqGains);
-        engine.setAmbient('vinyl', ambientLevels.vinyl);
-        engine.setAmbient('rain', ambientLevels.rain);
-        engine.setAmbient('brown', ambientLevels.brown);
         setIsSoundLive(engine.isRunning());
+        setAudioError(!engine.isRunning());
       } catch {
-        setIsSoundLive(false);
+        setAudioError(true);
       }
     }
-  }, [ambientLevels, eqGains]);
+  }, []);
 
   const handleEqChange = useCallback((next: number[]) => {
     setEqGains(next);
@@ -179,14 +186,12 @@ export function App() {
   }, []);
 
   return (
-    <div className="relative min-h-screen">
+    <div className="relative min-h-screen" data-motion={motionPaused ? 'still' : 'moving'}>
       <a href="#main-content" className="skip-link">
         {t.meta.skipToContent}
       </a>
 
-      {/* Atmospheric ambient glow layer */}
-      <div aria-hidden="true" className="atmosphere-layer" />
-      <CursorSpotlight />
+      {audioError && <p className="audio-error" role="alert">{t.audioError}</p>}
 
       <Navbar
         atmosphere={atmosphere}
@@ -200,14 +205,14 @@ export function App() {
 
       <main id="main-content" className="relative z-10">
         <HeroSection
-          visualizer={visualizer}
-          onVisualizerChange={setVisualizer}
+          scene={scene}
+          onSceneChange={setScene}
+          motionPaused={motionPaused}
+          onToggleMotion={() => setMotionPaused(!motionPaused)}
           atmosphere={atmosphere}
           audioRef={audioFrameRef}
           isSoundLive={isSoundLive}
           onToggleSound={handleToggleSound}
-          platform={platform}
-          release={release}
           t={t}
         />
 
@@ -218,6 +223,7 @@ export function App() {
         />
 
         <StudioLabSection
+          motionPaused={motionPaused}
           audioRef={audioFrameRef}
           atmosphere={atmosphere}
           isSoundLive={isSoundLive}
@@ -231,7 +237,7 @@ export function App() {
 
         <FeaturesSection t={t} />
 
-        <BenchmarksSection atmosphere={atmosphere} t={t} />
+        <BenchmarksSection t={t} />
 
         <DownloadSection platform={platform} release={release} t={t} />
       </main>

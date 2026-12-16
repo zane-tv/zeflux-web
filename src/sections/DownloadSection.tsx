@@ -1,11 +1,11 @@
-import { Download, ExternalLink, Laptop } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowDownToLine, ArrowUp, ArrowUpRight } from 'lucide-react';
 import type { DetectedPlatform } from '../data/usePlatform';
 import type { ReleaseInfo } from '../data/useReleaseInfo';
 import type { PlatformId } from '../data/zefluxData';
 import { REPO_URL } from '../data/zefluxData';
 import type { TranslationSchema } from '../i18n/translations';
-import { SpotlightCard } from '../components/SpotlightCard';
-import { MagneticButton } from '../components/MagneticButton';
+import { SectionTitle } from '../components/SectionTitle';
 import { ZefluxLogo } from '../components/ZefluxLogo';
 
 interface DownloadSectionProps {
@@ -64,218 +64,45 @@ function PlatformIcon({ id }: { id: PlatformId }) {
 }
 
 export function DownloadSection({ platform, release, t }: DownloadSectionProps) {
-  const cards: {
-    id: PlatformId;
-    primaryUrl: string;
-    secondaryUrl: string;
-    copy: TranslationSchema['download']['platforms']['macos'];
-  }[] = [
-    {
-      id: 'macos',
-      primaryUrl: release.assets.macArm64,
-      secondaryUrl: release.assets.macIntel,
-      copy: t.download.platforms.macos,
-    },
-    {
-      id: 'windows',
-      primaryUrl: release.assets.winExe,
-      secondaryUrl: release.assets.winZip,
-      copy: t.download.platforms.windows,
-    },
-    {
-      id: 'linux',
-      primaryUrl: release.assets.linuxDeb,
-      secondaryUrl: release.assets.linuxTar,
-      copy: t.download.platforms.linux,
-    },
-  ];
+  const [os, setOs] = useState(platform.os);
+  const text = t.download;
+  const copy = text.platforms[os];
+  const assets = release.assets;
+  const urls = {
+    macos: [assets.macArm64, assets.macIntel],
+    windows: [assets.winExe, assets.winZip],
+    linux: [assets.linuxDeb, assets.linuxTar],
+  };
+  const choices: PlatformId[] = ['macos', 'windows', 'linux'];
 
   return (
-    <section
-      id="download"
-      className="safe-pb-footer relative z-10 scroll-mt-24 pt-14 sm:pt-24 sm:pb-16 lg:pt-32"
-    >
+    <section id="download" className="closing" data-parallax>
       <div className="wrap">
-        {/* Heading */}
-        <div className="flex flex-col gap-4 sm:gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-2xl">
-            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
-              <p className="font-mono-tech m-0 text-[12px] font-semibold tracking-[0.16em] text-[var(--accent)] uppercase">
-                {t.download.eyebrow}
-              </p>
-              <span className="font-mono-tech rounded-full border border-[var(--border-accent)] bg-[var(--ember-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--ink)]">
-                {t.download.releaseLabel} {release.version}
-              </span>
-            </div>
-            <h2 className="mt-2.5 text-[clamp(1.85rem,4vw,3.35rem)] leading-[1.08] font-semibold tracking-[-0.03em] text-[var(--ink)] sm:mt-3 sm:leading-[1.06]">
-              {t.download.heading}
-            </h2>
+        <div className="install">
+          <SectionTitle copy={text} />
+          <p>{platform.isMobile ? text.desktop : text.lead}</p>
+          <div className="options">
+            {choices.map(id => (
+              <button key={id} onClick={() => setOs(id)} aria-pressed={os === id}>
+                <PlatformIcon id={id} />{text.platforms[id].name}
+              </button>
+            ))}
           </div>
-          <p className="m-0 max-w-md text-[14.5px] leading-[1.62] text-[var(--ink-secondary)] sm:text-[15px] sm:leading-[1.65]">
-            {t.download.lead}
-          </p>
+          <a className="primary-download" href={urls[os][0]}>
+            <ArrowDownToLine size={20} /> {t.nav.download} · {copy.primary}
+          </a>
+          <div className="alternate">
+            {copy.subtitle} · <a href={urls[os][1]}>{copy.secondary} <ArrowDownToLine size={14} /></a>
+          </div>
+          {os === 'macos' && <p className="install-note">{text.gatekeeperNote}</p>}
         </div>
-
-        {/* Helpful subtle notice pill on mobile/tablet visitors (iOS / Android) */}
-        {platform.isMobile && (
-          <div className="mt-5 inline-flex max-w-full items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-glass)] px-3.5 py-1.5 text-[12px] font-medium text-[var(--ink-secondary)]">
-            <Laptop className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
-            <span>{t.download.mobileDesktopNotice}</span>
-          </div>
-        )}
-
-        {/* 3 Spotlight Platform Cards (Auto-OS Highlighted on Desktop) */}
-        <div className="mt-6 grid grid-cols-1 gap-4 sm:mt-10 sm:gap-5 lg:grid-cols-3">
-          {cards.map((card) => {
-            const isDetected = !platform.isMobile && platform.os === card.id;
-
-            return (
-              <SpotlightCard
-                key={card.id}
-                className={`p-5 sm:p-6 ${
-                  isDetected ? 'border-[var(--border-accent)] ring-1 ring-[var(--accent)]/25' : ''
-                }`}
-              >
-                <div className="flex h-full flex-col justify-between gap-6">
-                  <div>
-                    <div className="flex items-start gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--btn-ghost-bg)] text-[var(--ink)]">
-                        <PlatformIcon id={card.id} />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <h3 className="m-0 text-[19px] leading-tight font-semibold tracking-[-0.02em] text-[var(--ink)]">
-                            {card.copy.name}
-                          </h3>
-                          {isDetected && (
-                            <span className="font-mono-tech shrink-0 whitespace-nowrap rounded-full border border-[var(--border-accent)] bg-[var(--ember-soft)] px-2.5 py-0.5 text-[10px] font-semibold text-[var(--ink)]">
-                              {t.download.detectedBadge}
-                            </span>
-                          )}
-                        </div>
-                        <p className="font-mono-tech m-0 mt-1 truncate text-[11px] text-[var(--ink-muted)]">
-                          {card.copy.subtitle}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Primary & Secondary Binary Buttons */}
-                    <div className="mt-6 flex flex-col gap-2.5">
-                      <MagneticButton
-                        href={card.primaryUrl}
-                        className={`min-h-[46px] w-full gap-2 rounded-2xl px-4 text-[14px] font-semibold no-underline ${
-                          isDetected
-                            ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)] hover:bg-[var(--btn-primary-hover)]'
-                            : 'border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--ink)] hover:border-[var(--border-accent)]'
-                        }`}
-                      >
-                        <Download className="h-4 w-4" aria-hidden="true" />
-                        <span>{card.copy.primaryLabel}</span>
-                      </MagneticButton>
-
-                      <a
-                        href={card.secondaryUrl}
-                        className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--btn-ghost-bg)] px-4 text-[13px] font-medium text-[var(--ink-secondary)] no-underline transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
-                      >
-                        <Download className="h-3.5 w-3.5 opacity-75" aria-hidden="true" />
-                        <span>{card.copy.secondaryLabel}</span>
-                      </a>
-                    </div>
-                  </div>
-
-                  {/* All-in-One · Zero Setup Bundled Media Strip */}
-                  <div className="border-t border-[var(--border)] pt-4">
-                    <div className="flex items-center gap-2">
-                      <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
-                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--status-ok)] opacity-60" />
-                        <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--status-ok)]" />
-                      </span>
-                      <span className="font-mono-tech text-[10.5px] font-semibold tracking-[0.08em] text-[var(--status-ok)] uppercase">
-                        {t.download.allInOneTag}
-                      </span>
-                    </div>
-                    <p className="font-mono-tech m-0 mt-1.5 truncate text-[10.5px] leading-[1.45] text-[var(--ink-secondary)]">
-                      {card.copy.bundleDetail}
-                    </p>
-                  </div>
-                </div>
-              </SpotlightCard>
-            );
-          })}
-        </div>
-
-        {/* Gatekeeper Note + Release Links Row */}
-        <div className="mt-6 flex flex-col gap-4 rounded-2xl border border-[var(--border)] bg-[var(--btn-ghost-bg)] px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
-          <p className="font-mono-tech m-0 text-[11.5px] leading-[1.6] text-[var(--ink-secondary)]">
-            {t.download.gatekeeperNote}
-          </p>
-          <div className="flex shrink-0 flex-wrap items-center gap-3">
-            <a
-              href={release.htmlUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 text-[12px] font-semibold text-[var(--ink)] no-underline transition-colors hover:border-[var(--border-accent)]"
-            >
-              <span>{t.download.allReleases}</span>
-              <ExternalLink className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
-            </a>
-            <a
-              href={REPO_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[var(--border)] px-4 text-[12px] font-medium text-[var(--ink-secondary)] no-underline transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
-            >
-              <span>{t.download.sourceCode}</span>
-              <ExternalLink className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
-            </a>
-          </div>
-        </div>
-
-        {/* Minimal Editorial Footer */}
-        <footer className="mt-12 border-t border-[var(--border)] pt-7 sm:mt-20 sm:pt-8">
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-3">
-              <ZefluxLogo size={24} className="shrink-0 text-[var(--ink)]" />
-              <div>
-                <div className="text-[14px] font-semibold text-[var(--ink)]">Zeflux</div>
-                <div className="text-[12px] text-[var(--ink-muted)]">
-                  {t.download.footer.tagline}
-                </div>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px]">
-              <a
-                href={REPO_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="text-[var(--ink-secondary)] no-underline transition-colors hover:text-[var(--ink)]"
-              >
-                {t.download.footer.github}
-              </a>
-              <a
-                href={release.htmlUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="text-[var(--ink-secondary)] no-underline transition-colors hover:text-[var(--ink)]"
-              >
-                {t.download.footer.releases}
-              </a>
-              <a
-                href={`${REPO_URL}/blob/main/CHANGELOG.md`}
-                target="_blank"
-                rel="noreferrer"
-                className="text-[var(--ink-secondary)] no-underline transition-colors hover:text-[var(--ink)]"
-              >
-                {t.download.footer.changelog}
-              </a>
-            </div>
-          </div>
-
-          <div className="font-mono-tech mt-6 flex flex-col gap-2 text-[11px] text-[var(--ink-muted)] sm:flex-row sm:items-center sm:justify-between">
-            <span>{t.download.footer.license}</span>
-            <span>{t.download.footer.privacy}</span>
-          </div>
+        <footer>
+          <a className="brand" href="#top"><ZefluxLogo size={28} />Zeflux</a>
+          <a href={REPO_URL}>GitHub <ArrowUpRight size={15} /></a>
+          <a href={release.htmlUrl}>{release.version} · {text.releases}</a>
+          <a href={`${REPO_URL}/blob/main/CHANGELOG.md`}>{text.changelog}</a>
+          <span>MIT © 2026 zane-tv</span>
+          <a className="icon-button" href="#top" aria-label={text.back}><ArrowUp size={20} /></a>
         </footer>
       </div>
     </section>

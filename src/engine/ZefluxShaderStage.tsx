@@ -81,6 +81,7 @@ export function ZefluxShaderStage({
   audioRef,
   className = '',
   interactive = true,
+  paused = false,
 }: ZefluxShaderStageProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const webglCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -89,10 +90,17 @@ export function ZefluxShaderStage({
   const modeRef = useRef<VisualizerId>(mode);
   const atmosphereRef = useRef<AtmosphereId>(atmosphere);
   const interactiveRef = useRef<boolean>(interactive);
+  const pausedRef = useRef(paused);
+  const refreshRef = useRef<(() => void) | null>(null);
 
   modeRef.current = mode;
   atmosphereRef.current = atmosphere;
   interactiveRef.current = interactive;
+
+  useEffect(() => {
+    pausedRef.current = paused;
+    refreshRef.current?.();
+  }, [mode, atmosphere, paused]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -199,10 +207,12 @@ export function ZefluxShaderStage({
       contextLost = true;
       webglCanvas.style.opacity = '0';
       pulseCanvas.style.opacity = '1';
+      if (pausedRef.current) refreshRef.current?.();
     };
     const onContextRestored = () => {
       contextLost = false;
       spectrumTex.needsUpdate = true;
+      refreshRef.current?.();
     };
     webglCanvas.addEventListener('webglcontextlost', onContextLost, false);
     webglCanvas.addEventListener('webglcontextrestored', onContextRestored, false);
@@ -239,6 +249,7 @@ export function ZefluxShaderStage({
         pulseCanvas.height = Math.max(Math.floor(cssH * dpr), 1);
         pulseCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
+      if (pausedRef.current) refreshRef.current?.();
     };
     handleResize();
 
@@ -306,15 +317,16 @@ export function ZefluxShaderStage({
     let isIntersecting = true;
     let isPageVisible = document.visibilityState !== 'hidden';
 
-    const isLoopActive = () => !disposed && isIntersecting && isPageVisible;
+    const isLoopActive = () => !disposed && isIntersecting && isPageVisible && !pausedRef.current;
 
     const renderFrame = (now: number) => {
       const dt = Math.min(Math.max((now - lastTs) / 1000, 0.001), 0.08);
       lastTs = now;
       lastRenderTs = now;
 
-      const motionScale = reducedMotion ? 0.22 : 1.0;
-      elapsedSec += dt;
+      const still = pausedRef.current;
+      const motionScale = still ? 0 : reducedMotion ? 0.22 : 1.0;
+      if (!still) elapsedSec += dt;
 
       // Spring-damped mouse + velocity (decays cleanly to rest on mobile/touch)
       const prevMX = mouseX;
@@ -335,7 +347,7 @@ export function ZefluxShaderStage({
       velY += (Math.max(-2.5, Math.min(2.5, instVy)) - velY) * velDamp;
 
       // Smooth Tri-Atmosphere color interpolation
-      const atmDamp = 1 - Math.exp(-dt * 6.5);
+      const atmDamp = still ? 1 : 1 - Math.exp(-dt * 6.5);
       const targetDark = atmosphereRef.current === 'light' ? 0 : 1;
       const targetGlass = atmosphereRef.current === 'dark-glass' ? 1 : 0;
       darkT += (targetDark - darkT) * atmDamp;
@@ -347,7 +359,7 @@ export function ZefluxShaderStage({
       if (activeMode !== 'pulse') {
         lastWebGLMode = activeMode;
       }
-      const step = dt / CROSSFADE_DURATION_SEC;
+      const step = still ? 1 : dt / CROSSFADE_DURATION_SEC;
 
       for (const id of ['orb', 'silk', 'aurora', 'pulse'] as const) {
         if (id === activeMode) {
@@ -511,12 +523,22 @@ export function ZefluxShaderStage({
       intersectionObserver.observe(container);
     }
 
+    refreshRef.current = () => {
+      if (pausedRef.current) {
+        stopLoop();
+        renderFrame(performance.now());
+      } else {
+        startLoop();
+      }
+    };
+
     // Paint frame 0 immediately so initial hero render has zero 1-frame blank flash
     renderFrame(performance.now());
     startLoop();
 
     return () => {
       disposed = true;
+      refreshRef.current = null;
       stopLoop();
       resizeObserver.disconnect();
       intersectionObserver?.disconnect();

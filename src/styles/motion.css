@@ -1,0 +1,89 @@
+/* The camera, reflections and particles move independently of the typesetting. */
+.portrait { position: absolute; inset: 0; translate: 0 calc(var(--travel, 0) * 23%); }
+.portrait img {
+  transform-origin: 63% 42%;
+  translate: var(--pan-x, 0px) var(--pan-y, 0px);
+  transition: translate .9s var(--ease);
+  animation: drift 11s ease-in-out infinite alternate;
+}
+.passing-lights, .film-dust { position: absolute; inset: 0; pointer-events: none; }
+.passing-lights {
+  translate: calc(-1.4 * var(--pan-x, 0px)) calc(-1.5 * var(--pan-y, 0px));
+  transition: translate .7s var(--ease);
+  transform: translateY(calc(var(--travel, 0) * -11%)) rotate(-6deg);
+  mix-blend-mode: screen;
+}
+.passing-lights i, .closing::after {
+  position: absolute; height: 2px; width: 32%; opacity: 0;
+  background: linear-gradient(90deg, transparent, #ff8a2866 50%, #ffb34f 85%, #fff3cb 93%, transparent);
+  filter: drop-shadow(0 0 4px #ff8c23);
+  animation: light-trail 6.6s ease-in-out infinite;
+}
+.passing-lights i:nth-child(1) { top: 78%; left: 28%; animation-delay: -2s; }
+.passing-lights i:nth-child(2) { top: 77%; left: 21%; width: 18%; height: 1px; animation-duration: 5.4s; animation-delay: -1.7s; }
+.passing-lights i:nth-child(3) { top: 59%; left: 61%; height: 1px; animation-duration: 8s; animation-delay: -5s; }
+.film-dust { translate: calc(-2 * var(--pan-x, 0px)) calc(-2 * var(--pan-y, 0px)); transition: translate .85s var(--ease); transform: translateY(calc(var(--travel, 0) * -32%)); }
+.film-dust::before, .film-dust::after {
+  content: ''; position: absolute; width: 2px; height: 2px; border-radius: 50%; color: #ffd7a2;
+  box-shadow: 34vw 70vh 1px, 45vw 34vh 2px 1px, 82vw 44vh 1px, 74vw 92vh 2px 1px,
+    53vw 66vh 1px, 95vw 50vh 2px 1px, 42vw 92vh 1px 1px, 86vw 26vh 1px;
+  opacity: 0; animation: dust 10s ease-in-out infinite -4s;
+}
+.film-dust::after { top: 5%; left: 6%; animation-duration: 13s; animation-delay: -10s; filter: blur(1px); }
+.listen[aria-pressed='false'] .wave line { animation: harmonics 2.4s ease-in-out infinite; }
+.play-disc { position: relative; }
+.play-disc::before { content: ''; position: absolute; inset: 0; border: 1px solid var(--accent); border-radius: inherit; opacity: 0; animation: resonance 3.6s ease-out infinite; }
+.explore svg { animation: descend 2.8s ease-in-out infinite; }
+.motion-toggle { color: #ece9e0; }
+#showcase .preview { translate: 0 calc(var(--travel, 0) * 2rem); scale: calc(1 - max(var(--travel, 0), -1 * var(--travel, 0)) * .065); }
+.feature-layout img[src$='coast.webp'] { translate: 0 calc(var(--travel, 0) * 5%); animation: coast 12s ease-in-out infinite alternate; }
+.closing::before {
+  content: ''; position: absolute; z-index: -1; inset: -8% 0; pointer-events: none;
+  background: url('/assets/cinema/horizon.webp') center bottom / 100% 100% no-repeat;
+  translate: 0 calc(var(--travel, 0) * 10%); animation: tide 8s ease-in-out infinite alternate;
+}
+.closing::after { content: ''; z-index: -1; left: 66%; width: 17%; bottom: 21%; translate: 0 calc(var(--travel, 0) * 11.6svh); animation-duration: 9s; }
+
+@keyframes drift {
+  from { transform: scale(1.045) translate(-.3%, .25%); }
+  to { transform: scale(1.105) translate(.6%, -.8%); }
+}
+@keyframes light-trail {
+  0%, 13% { opacity: 0; transform: translateX(-45%) scaleX(.25); }
+  38% { opacity: .75; }
+  67%, 100% { opacity: 0; transform: translateX(85%) scaleX(1.16); }
+}
+@keyframes dust {
+  0% { opacity: 0; transform: translate(-2vw, 8vh); }
+  45% { opacity: .7; }
+  100% { opacity: 0; transform: translate(4vw, -15vh); }
+}
+@keyframes harmonics {
+  0%, 100% { transform: scaleY(.9); }
+  32% { transform: scaleY(.38); }
+  65% { transform: scaleY(1.12); }
+}
+@keyframes resonance {
+  0% { opacity: 0; transform: scale(.98); }
+  15% { opacity: .58; }
+  74%, 100% { opacity: 0; transform: scale(1.52); }
+}
+@keyframes descend { 0%, 100% { translate: 0 -2px; } 50% { translate: 0 4px; } }
+@keyframes coast { from { transform: scale(1.105); } to { transform: scale(1.18) translateX(-1.8%); } }
+@keyframes tide { from { transform: scale(1.02); opacity: .72; } to { transform: scale(1.065); opacity: 1; } }
+[data-parallax]:not([data-visible]), .opening:not([data-scene='cinema']) .portrait { --play-state: paused; }
+.portrait img, .passing-lights i, .film-dust::before, .film-dust::after, .play-disc::before, .explore svg,
+.listen[aria-pressed='false'] .wave line, .feature-layout img[src$='coast.webp'], .closing::before, .closing::after { animation-play-state: var(--play-state, running); }
+@media (max-width: 700px), (max-aspect-ratio: 4/5) {
+  .portrait { translate: 0 calc(var(--travel, 0) * 12%); }
+  .passing-lights i { width: 54%; }
+  .passing-lights i:nth-child(1) { top: 68%; }
+  .passing-lights i:nth-child(2) { top: 70%; }
+  .film-dust { left: -18%; }
+  .scene-choices .motion-toggle { margin-right: .15rem; }
+}
+@media (max-width: 455px) { .scene-choices .scene-count { display: none; } }
+@media (max-width: 365px) {
+  .explore span { display: none; }
+  .explore { min-width: 44px; }
+}

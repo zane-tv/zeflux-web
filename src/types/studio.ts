@@ -1,6 +1,7 @@
 import type { RefObject } from 'react';
 
 export type VisualizerId = 'orb' | 'silk' | 'aurora' | 'pulse';
+export type SceneId = 'cinema' | VisualizerId;
 
 export type AtmosphereId = 'obsidian' | 'dark-glass' | 'light';
 
@@ -49,6 +50,7 @@ export interface ZefluxShaderStageProps {
   audioRef: RefObject<LiveAudioFrame>;
   className?: string;
   interactive?: boolean;
+  paused?: boolean;
 }
 
 export interface IZefluxAudioEngine {
