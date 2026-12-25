@@ -1,4 +1,6 @@
 import type { AmbientLayerId, IZefluxAudioEngine, LiveAudioFrame } from '../types/studio';
+import { bandMean, lerp } from './scenes/instrument';
+import { performNocturne, summarize } from './silentNocturne';
 
 const EQ_FREQUENCIES_HZ = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000] as const;
 
@@ -337,7 +339,7 @@ export class ZefluxAudioEngine implements IZefluxAudioEngine {
       return;
     }
 
-    this.samplePerpetualIdle(timeSec, dt, out);
+    this.sampleSilence(timeSec, dt, out);
   }
 
   public dispose(): void {
@@ -776,9 +778,9 @@ export class ZefluxAudioEngine implements IZefluxAudioEngine {
     const instLufs = clamp(20 * Math.log10(Math.max(rmsRaw, 1e-4)) - 0.6, -28, -7.5);
     this.smoothLufs += (instLufs - this.smoothLufs) * (1 - Math.exp(-dt * 4.5));
 
-    const bass = averageRange(bands, 0, 11);
-    const mid = averageRange(bands, 11, 36);
-    const treble = averageRange(bands, 36, 64);
+    const bass = bandMean(bands, 0, 11);
+    const mid = bandMean(bands, 11, 36);
+    const treble = bandMean(bands, 36, 64);
 
     // Spectral-flux beat onset detector
     const lowEnergy = bass * 0.72 + rmsNorm * 0.28;
@@ -799,82 +801,25 @@ export class ZefluxAudioEngine implements IZefluxAudioEngine {
     out.isAudioLive = true;
   }
 
-  private samplePerpetualIdle(timeSec: number, dt: number, out: LiveAudioFrame): void {
-    // Rich, organic, non-repetitive perpetual harmonic wave curves (irrational phase ratios)
-    const t = timeSec;
-    const swellA = 0.5 + 0.5 * Math.sin(t * 0.37);
-    const swellB = 0.5 + 0.5 * Math.sin(t * 0.618 + 1.4);
-    const swellC = 0.5 + 0.5 * Math.cos(t * 0.241 - 0.8);
-
-    // Gentle organic musical pulse (~106 BPM subtle breathing heartbeat)
-    const beatCycle = (t * 0.885) % 1;
-    const organicBeat =
-      Math.exp(-beatCycle * 5.2) * (0.34 + 0.24 * swellA) +
-      Math.exp(-(((beatCycle + 0.5) % 1) * 7.5)) * 0.16;
-
-    const bands = out.bands;
-    const vinylAmt = this.ambientLevels.vinyl;
-    const rainAmt = this.ambientLevels.rain;
-    const brownAmt = this.ambientLevels.brown;
-
+  /** The nocturne performed in silence, still shaped by the equalizer and the ambient faders. */
+  private sampleSilence(timeSec: number, dt: number, out: LiveAudioFrame): void {
+    performNocturne(timeSec, out);
+    const { vinyl, rain, brown } = this.ambientLevels;
     for (let i = 0; i < 64; i++) {
       const u = i / 63;
-
-      // Sculpted perceptual bell curve: warm bass, lyrical mid swell, airy treble shimmer
-      const lowBody = Math.exp(-Math.pow((u - 0.1) * 5.2, 2)) * (0.48 + 0.28 * swellA + organicBeat * 0.28);
-      const midWave =
-        Math.exp(-Math.pow((u - 0.42) * 3.4, 2)) *
-        (0.32 + 0.22 * Math.sin(t * 0.92 + u * 5.4) * 0.5 + 0.16 * swellB);
-      const airShimmer =
-        Math.exp(-Math.pow((u - 0.78) * 3.8, 2)) *
-        (0.18 + 0.16 * (0.5 + 0.5 * Math.cos(t * 1.618 - u * 9.2)) + 0.1 * swellC);
-
-      const harmonicRipple =
-        0.075 * Math.sin(u * 14.0 - t * 1.35) * Math.cos(u * 6.2 + t * 0.73) +
-        0.045 * Math.sin(u * 27.0 + t * 2.18);
-
-      // Reflect user's live 10-band EQ curve smoothly across the 64 Bark bands even while muted
-      const eqPos = u * 9;
-      const eq0 = Math.floor(eqPos);
-      const eq1 = Math.min(9, eq0 + 1);
-      const eqFrac = eqPos - eq0;
-      const eqDb = this.eqGainsDb[eq0] * (1 - eqFrac) + this.eqGainsDb[eq1] * eqFrac;
-      const eqGainMult = Math.pow(10, eqDb / 30); // tasteful visual sculpting
-
-      // Reflect ambient faders subtly across their natural frequency regions
-      const ambientBoost =
-        brownAmt * 0.22 * Math.exp(-u * 6.5) +
-        rainAmt * 0.18 * Math.exp(-Math.pow((u - 0.62) * 3.0, 2)) +
-        vinylAmt * 0.15 * Math.exp(-Math.pow((u - 0.8) * 3.6, 2)) * (0.7 + 0.3 * Math.sin(t * 11 + i * 3.1));
-
-      const raw = (0.06 + lowBody + midWave + airShimmer + harmonicRipple + ambientBoost) * eqGainMult;
-      bands[i] = clamp(raw, 0.03, 0.98);
+      const slider = Math.min(Math.floor(u * 9), 8);
+      const gainDb = lerp(this.eqGainsDb[slider], this.eqGainsDb[slider + 1], u * 9 - slider);
+      const ambient =
+        brown * 0.22 * Math.exp(-u * 6.5) +
+        rain * 0.18 * Math.exp(-(((u - 0.62) * 3) ** 2)) +
+        vinyl * 0.15 * Math.exp(-(((u - 0.8) * 3.6) ** 2)) * (0.7 + 0.3 * Math.sin(timeSec * 11 + i * 3.1));
+      out.bands[i] = clamp((out.bands[i] + ambient) * 10 ** (gainDb / 30), 0, 0.98);
     }
-
-    const bass = averageRange(bands, 0, 11);
-    const mid = averageRange(bands, 11, 36);
-    const treble = averageRange(bands, 36, 64);
-    const rms = clamp(bass * 0.42 + mid * 0.38 + treble * 0.2, 0.08, 0.92);
-
-    const targetLufs = -17.5 + rms * 7.2;
-    this.smoothLufs += (targetLufs - this.smoothLufs) * (1 - Math.exp(-dt * 4.0));
-
-    out.rms = rms;
-    out.bass = bass;
-    out.mid = mid;
-    out.treble = treble;
-    out.beat = clamp(organicBeat, 0, 1);
+    summarize(out);
+    const targetLufs = -17.5 + out.rms * 7.2;
+    this.smoothLufs += (targetLufs - this.smoothLufs) * (1 - Math.exp(-dt * 4));
     out.lufs = this.smoothLufs;
-    out.peakDb = clamp(-4.6 + rms * 3.6 + organicBeat * 0.9, -12, -0.6);
+    out.peakDb = clamp(-4.6 + out.rms * 3.6 + out.beat * 0.9, -12, -0.6);
     out.isAudioLive = false;
   }
-}
-
-function averageRange(arr: Float32Array, start: number, end: number): number {
-  let sum = 0;
-  const count = Math.max(1, end - start);
-  for (let i = start; i < end; i++) {
-    sum += arr[i] ?? 0;
-  }
-  return clamp(sum / count, 0, 1);
 }

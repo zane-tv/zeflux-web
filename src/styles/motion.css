@@ -34,7 +34,6 @@
 .play-disc { position: relative; }
 .play-disc::before { content: ''; position: absolute; inset: 0; border: 1px solid var(--accent); border-radius: inherit; opacity: 0; animation: resonance 3.6s ease-out infinite; }
 .explore svg { animation: descend 2.8s ease-in-out infinite; }
-.motion-toggle { color: #ece9e0; }
 #showcase .preview { translate: 0 calc(var(--travel, 0) * 2rem); scale: calc(1 - max(var(--travel, 0), -1 * var(--travel, 0)) * .065); }
 .feature-layout img[src$='coast.webp'] { translate: 0 calc(var(--travel, 0) * 5%); animation: coast 12s ease-in-out infinite alternate; }
 .closing::before {
@@ -71,8 +70,8 @@
 @keyframes descend { 0%, 100% { translate: 0 -2px; } 50% { translate: 0 4px; } }
 @keyframes coast { from { transform: scale(1.105); } to { transform: scale(1.18) translateX(-1.8%); } }
 @keyframes tide { from { transform: scale(1.02); opacity: .72; } to { transform: scale(1.065); opacity: 1; } }
-[data-parallax]:not([data-visible]), .opening:not([data-scene='cinema']) .portrait { --play-state: paused; }
-.portrait img, .passing-lights i, .film-dust::before, .film-dust::after, .play-disc::before, .explore svg,
+[data-parallax]:not([data-visible]) { --play-state: paused; }
+.portrait img, .passing-lights i, .film-dust::before, .film-dust::after, .play-disc::before, .explore svg, .lyric-wash img,
 .listen[aria-pressed='false'] .wave line, .feature-layout img[src$='coast.webp'], .closing::before, .closing::after { animation-play-state: var(--play-state, running); }
 @media (max-width: 700px), (max-aspect-ratio: 4/5) {
   .portrait { translate: 0 calc(var(--travel, 0) * 12%); }
@@ -80,10 +79,4 @@
   .passing-lights i:nth-child(1) { top: 68%; }
   .passing-lights i:nth-child(2) { top: 70%; }
   .film-dust { left: -18%; }
-  .scene-choices .motion-toggle { margin-right: .15rem; }
-}
-@media (max-width: 455px) { .scene-choices .scene-count { display: none; } }
-@media (max-width: 365px) {
-  .explore span { display: none; }
-  .explore { min-width: 44px; }
 }

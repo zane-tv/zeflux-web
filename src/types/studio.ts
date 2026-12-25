@@ -1,7 +1,6 @@
-import type { RefObject } from 'react';
-
-export type VisualizerId = 'orb' | 'silk' | 'aurora' | 'pulse';
-export type SceneId = 'cinema' | VisualizerId;
+export type ShaderId = 'orb' | 'aurora';
+export type VectorId = 'ridge' | 'pulse' | 'grille';
+export type SceneId = ShaderId | VectorId | 'lyrics';
 
 export type AtmosphereId = 'obsidian' | 'dark-glass' | 'light';
 
@@ -44,13 +43,12 @@ export function createEmptyAudioFrame(): LiveAudioFrame {
   };
 }
 
-export interface ZefluxShaderStageProps {
-  mode: VisualizerId;
+export interface SceneProps {
   atmosphere: AtmosphereId;
-  audioRef: RefObject<LiveAudioFrame>;
-  className?: string;
-  interactive?: boolean;
-  paused?: boolean;
+  /** Off while motion is paused: the scene then shows a still. */
+  running: boolean;
+  /** The sound at this moment. */
+  listen: () => LiveAudioFrame;
 }
 
 export interface IZefluxAudioEngine {

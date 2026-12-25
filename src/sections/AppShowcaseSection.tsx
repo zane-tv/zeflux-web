@@ -7,15 +7,26 @@ import { PreviewImage } from '../components/PreviewImage';
 interface AppShowcaseSectionProps {
   atmosphere: AtmosphereId;
   onAtmosphereChange: (next: AtmosphereId) => void;
+  /** The latest download does not look like the new screens yet. */
+  upcoming: boolean;
   t: TranslationSchema;
 }
 
-const views = ['watch', 'listen-home', 'stage-studio', 'stage-pulse', 'inspector-info', 'settings-modal'] as const;
+const views = {
+  watch: null,
+  listen: 'listen.webp',
+  lyrics: 'lyrics.webp',
+  studio: 'studio.webp',
+  inspector: 'inspector-info.png',
+  settings: 'settings-modal.png',
+} as const;
+type View = keyof typeof views;
+const redesigned: View[] = ['listen', 'lyrics', 'studio'];
 const themes = ['obsidian', 'dark-glass', 'light'] as const;
 
-export function AppShowcaseSection({ atmosphere, onAtmosphereChange, t }: AppShowcaseSectionProps) {
-  const [view, setView] = useState<typeof views[number]>('watch');
-  const filename = view === 'watch' ? `watch-${atmosphere}` : view;
+export function AppShowcaseSection({ atmosphere, onAtmosphereChange, upcoming, t }: AppShowcaseSectionProps) {
+  const [view, setView] = useState<View>('watch');
+  const file = views[view] ?? `watch-${atmosphere}.png`;
 
   return (
     <section id="showcase" className="section wrap" data-parallax>
@@ -29,12 +40,13 @@ export function AppShowcaseSection({ atmosphere, onAtmosphereChange, t }: AppSho
           ))}
         </div>
       </div>
-      <PreviewImage src={`screens/${filename}.png`} alt={`Zeflux — ${t.showcase.views[view]}`} t={t} />
+      <PreviewImage src={`screens/${file}`} alt={`Zeflux — ${t.showcase.views[view]}`} t={t} />
       <div className="options gallery-views" role="group" aria-label={t.nav.showcase}>
-        {views.map(id => (
+        {(Object.keys(views) as View[]).map(id => (
           <button key={id} aria-pressed={view === id} onClick={() => setView(id)}>{t.showcase.views[id]}</button>
         ))}
       </div>
+      {upcoming && <p className="gallery-note">{redesigned.includes(view) && t.upcoming}</p>}
     </section>
   );
 }

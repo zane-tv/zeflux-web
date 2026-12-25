@@ -1,14 +1,15 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { startTransition, useCallback, useEffect, useRef, useState } from 'react';
 import type { AmbientLayerId, AtmosphereId, LiveAudioFrame, Locale, SceneId } from './types/studio';
 import { createEmptyAudioFrame } from './types/studio';
 import { TRANSLATIONS } from './i18n/translations';
 import { EQ_PRESETS } from './data/zefluxData';
 import { usePlatform } from './data/usePlatform';
-import { useReleaseInfo } from './data/useReleaseInfo';
+import { carriesNewScenes, useReleaseInfo } from './data/useReleaseInfo';
 import { ZefluxAudioEngine } from './engine/audioSynth';
 import { useCinemaMotion } from './engine/useCinemaMotion';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './sections/HeroSection';
+import { SCENES, StageSection } from './sections/StageSection';
 import { AppShowcaseSection } from './sections/AppShowcaseSection';
 import { StudioLabSection } from './sections/StudioLabSection';
 import { FeaturesSection } from './sections/FeaturesSection';
@@ -22,18 +23,12 @@ const THEME_COLORS: Record<AtmosphereId, string> = {
 };
 
 const ATMOSPHERE_CYCLE: AtmosphereId[] = ['obsidian', 'dark-glass', 'light'];
-const SCENE_HOTKEYS: Record<string, SceneId> = {
-  '0': 'cinema',
-  '1': 'orb',
-  '2': 'silk',
-  '3': 'aurora',
-  '4': 'pulse',
-};
 
 export function App() {
   const [atmosphere, setAtmosphere] = useState<AtmosphereId>('obsidian');
   const [locale, setLocale] = useState<Locale>('en');
-  const [scene, setScene] = useState<SceneId>('cinema');
+  const [scene, setScene] = useState<SceneId>('ridge');
+  const [touring, setTouring] = useState(true);
   const [motionPaused, setMotionPaused] = useCinemaMotion();
   const [audioError, setAudioError] = useState(false);
   const [isSoundLive, setIsSoundLive] = useState(false);
@@ -46,13 +41,13 @@ export function App() {
 
   const platform = usePlatform();
   const release = useReleaseInfo();
+  const upcoming = !carriesNewScenes(release.version);
   const t = TRANSLATIONS[locale];
 
   const audioFrameRef = useRef<LiveAudioFrame>(createEmptyAudioFrame());
+  const sampledAt = useRef(0);
   const audioEngineRef = useRef<ZefluxAudioEngine | null>(null);
 
-  // Initialize shared procedural synth + live FFT frame sampler
-  // Pauses cleanly when hidden and paces at 30fps on mobile to match mobile WebGL budget
   useEffect(() => {
     const engine = new ZefluxAudioEngine();
     audioEngineRef.current = engine;
@@ -67,54 +62,22 @@ export function App() {
     };
   }, []);
 
-  const needsFrames = isSoundLive || (scene !== 'cinema' && !motionPaused);
-  useEffect(() => {
-    const engine = audioEngineRef.current;
-    if (!needsFrames || !engine) return;
-    let rafId = 0;
-    let lastSample = 0;
-    const t0 = performance.now();
+  /** The sound at this moment. Sections on screen together share one sample per animation frame. */
+  const listen = useCallback(() => {
+    const now = performance.now();
+    if (now - sampledAt.current > 4) {
+      sampledAt.current = now;
+      audioEngineRef.current?.sampleFrame(now / 1000, audioFrameRef.current);
+    }
+    return audioFrameRef.current;
+  }, []);
 
-    const isMobileViewport = () =>
-      window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768;
-
-    const loop = (now: number) => {
-      if (document.hidden) {
-        rafId = 0;
-        return;
-      }
-      if (!isMobileViewport() || now - lastSample >= 30) {
-        lastSample = now;
-        const elapsedSec = (now - t0) / 1000;
-        engine.sampleFrame(elapsedSec, audioFrameRef.current);
-      }
-      rafId = requestAnimationFrame(loop);
-    };
-
-    const startLoop = () => {
-      if (!rafId && !document.hidden) {
-        rafId = requestAnimationFrame(loop);
-      }
-    };
-
-    const onVisibility = () => {
-      if (document.hidden) {
-        if (rafId) {
-          cancelAnimationFrame(rafId);
-          rafId = 0;
-        }
-      } else {
-        startLoop();
-      }
-    };
-
-    document.addEventListener('visibilitychange', onVisibility);
-    startLoop();
-    return () => {
-      if (rafId) cancelAnimationFrame(rafId);
-      document.removeEventListener('visibilitychange', onVisibility);
-    };
-  }, [needsFrames]);
+  // A transition keeps the current scene on stage while the next one loads.
+  const tourTo = useCallback((next: SceneId) => startTransition(() => setScene(next)), []);
+  const chooseScene = useCallback((next: SceneId) => {
+    setTouring(false);
+    tourTo(next);
+  }, [tourTo]);
 
   // Sync HTML attributes, title, and mobile browser theme-color
   useEffect(() => {
@@ -129,7 +92,7 @@ export function App() {
     }
   }, [atmosphere, locale, t.meta.title]);
 
-  // Authentic Zeflux desktop keyboard shortcuts: L (Atmosphere) & 1-4 (Visualizers)
+  // Authentic Zeflux desktop keyboard shortcuts: L (Atmosphere) & 1-6 (Scenes)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -143,19 +106,21 @@ export function App() {
       }
       if (e.metaKey || e.ctrlKey || e.altKey) return;
 
+      const picked = SCENES[Number(e.key) - 1];
       if (e.key === 'l' || e.key === 'L') {
         setAtmosphere((prev) => {
           const idx = ATMOSPHERE_CYCLE.indexOf(prev);
           return ATMOSPHERE_CYCLE[(idx + 1) % ATMOSPHERE_CYCLE.length];
         });
-      } else if (SCENE_HOTKEYS[e.key]) {
-        setScene(SCENE_HOTKEYS[e.key]);
+      } else if (picked) {
+        chooseScene(picked);
+        document.getElementById('stage')?.scrollIntoView();
       }
     };
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [chooseScene]);
 
   const handleToggleSound = useCallback(async () => {
     const engine = audioEngineRef.current;
@@ -185,6 +150,8 @@ export function App() {
     audioEngineRef.current?.setAmbient(layer, level);
   }, []);
 
+  const handleToggleMotion = useCallback(() => setMotionPaused(paused => !paused), [setMotionPaused]);
+
   return (
     <div className="relative min-h-screen" data-motion={motionPaused ? 'still' : 'moving'}>
       <a href="#main-content" className="skip-link">
@@ -205,26 +172,39 @@ export function App() {
 
       <main id="main-content" className="relative z-10">
         <HeroSection
-          scene={scene}
-          onSceneChange={setScene}
           motionPaused={motionPaused}
-          onToggleMotion={() => setMotionPaused(!motionPaused)}
-          atmosphere={atmosphere}
-          audioRef={audioFrameRef}
+          onToggleMotion={handleToggleMotion}
+          listen={listen}
           isSoundLive={isSoundLive}
           onToggleSound={handleToggleSound}
+          t={t}
+        />
+
+        <StageSection
+          scene={scene}
+          onSceneChange={chooseScene}
+          touring={touring}
+          onTour={tourTo}
+          atmosphere={atmosphere}
+          running={!motionPaused}
+          onToggleMotion={handleToggleMotion}
+          listen={listen}
+          isSoundLive={isSoundLive}
+          onToggleSound={handleToggleSound}
+          upcoming={upcoming}
           t={t}
         />
 
         <AppShowcaseSection
           atmosphere={atmosphere}
           onAtmosphereChange={setAtmosphere}
+          upcoming={upcoming}
           t={t}
         />
 
         <StudioLabSection
           motionPaused={motionPaused}
-          audioRef={audioFrameRef}
+          listen={listen}
           atmosphere={atmosphere}
           isSoundLive={isSoundLive}
           onToggleSound={handleToggleSound}
@@ -237,7 +217,7 @@ export function App() {
 
         <FeaturesSection t={t} />
 
-        <BenchmarksSection t={t} />
+        <BenchmarksSection upcoming={upcoming} t={t} />
 
         <DownloadSection platform={platform} release={release} t={t} />
       </main>

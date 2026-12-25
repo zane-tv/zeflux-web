@@ -14,7 +14,7 @@ interface NavbarProps {
   t: TranslationSchema;
 }
 
-const sections = ['showcase', 'studio', 'features', 'benchmarks'] as const;
+const sections = ['stage', 'showcase', 'studio', 'features', 'benchmarks'] as const;
 const themes = { obsidian: Moon, 'dark-glass': Contrast, light: Sun };
 
 export function Navbar({ atmosphere, onAtmosphereChange, locale, onLocaleChange, isSoundLive, onToggleSound, t }: NavbarProps) {

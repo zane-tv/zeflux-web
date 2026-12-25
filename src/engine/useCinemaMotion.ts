@@ -39,7 +39,7 @@ export function useCinemaMotion() {
         section.toggleAttribute('data-visible', entry.isIntersecting);
       }
       schedule();
-    });
+    }, { rootMargin: '-1px' });
     const resize = new ResizeObserver(schedule);
     for (const section of sections) {
       observer.observe(section);
@@ -47,7 +47,7 @@ export function useCinemaMotion() {
     }
 
     function move(event: PointerEvent) {
-      if (event.pointerType !== 'mouse' || opening.dataset.scene !== 'cinema') return;
+      if (event.pointerType !== 'mouse') return;
       opening.style.setProperty('--pan-x', `${(event.clientX / innerWidth - .5) * 22}px`);
       opening.style.setProperty('--pan-y', `${(event.clientY / innerHeight - .5) * 14}px`);
     }

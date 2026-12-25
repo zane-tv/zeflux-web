@@ -1,16 +1,16 @@
 import { useState } from 'react';
-import { AudioLines, Fullscreen, ListMusic, LockKeyhole, MessageCircle, Minus, Plus, Radio } from 'lucide-react';
+import { AudioLines, Fullscreen, ListMusic, LockKeyhole, MessageCircle, Minus, PanelTop, Plus } from 'lucide-react';
 import { PreviewImage } from '../components/PreviewImage';
 import { SectionTitle } from '../components/SectionTitle';
 import type { TranslationSchema } from '../i18n/translations';
 
 const features = [
   { id: 'fullscreen', icon: Fullscreen, src: 'cinema/coast.webp' },
-  { id: 'queue', icon: ListMusic, src: 'screens/listen-home.png' },
+  { id: 'island', icon: PanelTop, src: 'screens/island.webp' },
+  { id: 'queue', icon: ListMusic, src: 'screens/listen.webp' },
   { id: 'inspector', icon: MessageCircle, src: 'screens/inspector-info.png' },
   { id: 'vault', icon: LockKeyhole, src: 'screens/settings-modal.png' },
-  { id: 'pulse', icon: Radio, src: 'screens/stage-pulse.png' },
-  { id: 'pipeline', icon: AudioLines, src: 'screens/stage-studio.png' },
+  { id: 'pipeline', icon: AudioLines, src: 'screens/studio-pulse.webp' },
 ] as const;
 
 export function FeaturesSection({ t }: { t: TranslationSchema }) {

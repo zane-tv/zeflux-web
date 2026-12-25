@@ -1,12 +1,13 @@
-import { useEffect, useId, useRef, useState, type RefObject } from 'react';
-import { Play, RotateCcw, Square } from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { RotateCcw } from 'lucide-react';
 import type { AmbientLayerId, AtmosphereId, LiveAudioFrame } from '../types/studio';
 import type { TranslationSchema } from '../i18n/translations';
 import { EQ_FREQUENCIES, EQ_PRESETS, type EqPresetId } from '../data/zefluxData';
+import { ListenButton } from '../components/ListenButton';
 import { SectionTitle } from '../components/SectionTitle';
 
 interface StudioLabSectionProps {
-  audioRef: RefObject<LiveAudioFrame>;
+  listen: () => LiveAudioFrame;
   atmosphere: AtmosphereId;
   isSoundLive: boolean;
   motionPaused: boolean;
@@ -44,7 +45,7 @@ function buildCatmullRomPath(points: { x: number; y: number }[]): string {
 }
 
 export function StudioLabSection({
-  audioRef,
+  listen,
   atmosphere,
   isSoundLive,
   motionPaused,
@@ -89,7 +90,7 @@ export function StudioLabSection({
       if (!motionPaused || isSoundLive) raf = requestAnimationFrame(draw);
       if (now && now - last < (motionPaused ? 250 : 33)) return;
       last = now;
-      const frame = audioRef.current;
+      const frame = listen();
       ctx.clearRect(0, 0, 512, 120);
       ctx.fillStyle = color;
       for (let i = 0; i < 64; i++) {
@@ -115,17 +116,14 @@ export function StudioLabSection({
       observer.disconnect();
       cancelAnimationFrame(raf);
     };
-  }, [audioRef, isSoundLive, atmosphere, motionPaused]);
+  }, [listen, isSoundLive, atmosphere, motionPaused]);
 
   return (
     <section id="studio" className="section secondary">
       <div className="wrap">
         <div className="section-head">
           <div><SectionTitle copy={text} /><p>{text.lead}</p></div>
-          <button className="listen" onClick={onToggleSound} aria-pressed={isSoundLive}>
-            <span className="play-disc">{isSoundLive ? <Square size={15} fill="currentColor" /> : <Play size={18} fill="currentColor" />}</span>
-            {isSoundLive ? t.stop : t.play}
-          </button>
+          <ListenButton live={isSoundLive} onToggle={onToggleSound} t={t} />
         </div>
         <div className="equalizer" role="group" aria-label={text.eqTitle}>
           {[12, 6, 0, -6, -12].map(db => (
