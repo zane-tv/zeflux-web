@@ -2,7 +2,7 @@
 .masthead { position: fixed; z-index: 50; inset: 0 0 auto; padding-top: env(safe-area-inset-top); transition: background-color .35s, color .35s; }
 .masthead nav { min-height: clamp(78px, 7vw, 106px); transition: min-height .4s var(--ease); }
 .masthead.is-scrolled { background: color-mix(in srgb, var(--bg) 94%, transparent); color: var(--ink); backdrop-filter: blur(16px); }
-.masthead.is-scrolled nav { min-height: 68px; }
+.masthead.is-scrolled nav { min-height: var(--bar); }
 .brand { display: inline-flex; gap: 8px; align-items: center; font-weight: 550; font-size: 1.55rem; letter-spacing: -.04em; min-height: 44px; }
 .brand svg { margin-left: -4px; transition: transform .45s var(--ease); }
 .brand:hover svg { transform: rotate(-10deg); }
@@ -28,7 +28,7 @@
 .film::after { content: ''; background: linear-gradient(180deg, #0307088c, transparent 22%, transparent 67%, #050708b5 100%); }
 [data-atmosphere='dark-glass'] .film img { filter: saturate(.7) hue-rotate(15deg); }
 [data-atmosphere='light'] .film img { filter: sepia(.3) brightness(1.13); }
-.opening-content { position: relative; display: flex; align-items: center; min-height: max(640px, 100svh); padding-block: 110px 96px; }
+.opening-content { position: relative; display: flex; align-items: center; min-height: max(540px, 100svh); padding-block: 90px 84px; }
 .opening-copy { max-width: 50%; }
 .opening h1 { margin-left: -.045em; font-size: clamp(5rem, min(10.2vw, 18.2svh), 11rem); font-weight: 275; line-height: .94; letter-spacing: -.04em; white-space: nowrap; animation: title-in 1s var(--ease); }
 .opening h1 em { display: block; font-size: 1.16em; line-height: .86; margin-top: .09em; letter-spacing: -.04em; }
@@ -64,7 +64,7 @@
   .brand svg { width: 29px; }
   .download-link { display: none; }
   .menu-toggle { margin-left: 0; }
-  .opening-content { min-height: max(650px, 100svh); align-items: end; padding: max(38svh, 230px) 0 max(13.5svh, 92px); }
+  .opening-content { align-items: end; padding: 170px 0 max(13.5svh, 84px); }
   .film { height: 78%; }
   .film img { object-position: 66% center; }
   .film::after { background: linear-gradient(180deg, #06090c97, transparent 22%, transparent 43%, #090c0d5c 57%, #090c0d 100%); }

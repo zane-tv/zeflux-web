@@ -37,11 +37,13 @@ export function AppShowcaseSection({ atmosphere, onAtmosphereChange, t }: AppSho
           ))}
         </div>
       </div>
-      <PreviewImage src={`screens/${file}`} alt={`Zeflux — ${t.showcase.views[view]}`} t={t} />
-      <div className="options gallery-views" role="group" aria-label={t.nav.showcase}>
-        {(Object.keys(views) as View[]).map(id => (
-          <button key={id} aria-pressed={view === id} onClick={() => setView(id)}>{t.showcase.views[id]}</button>
-        ))}
+      <div className="gallery">
+        <PreviewImage src={`screens/${file}`} alt={`Zeflux — ${t.showcase.views[view]}`} t={t} />
+        <div className="options" role="group" aria-label={t.nav.showcase}>
+          {(Object.keys(views) as View[]).map(id => (
+            <button key={id} aria-pressed={view === id} onClick={() => setView(id)}>{t.showcase.views[id]}</button>
+          ))}
+        </div>
       </div>
     </section>
   );

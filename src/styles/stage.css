@@ -1,8 +1,8 @@
 /* A full-screen picture that opens from a letterbox as it scrolls in. */
 .stage {
   --screen: #050506; --shut: max(0, -1 * var(--travel, 0));
-  position: relative; isolation: isolate; overflow: clip; scroll-margin-top: -70px; color: var(--ink);
-  display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); min-height: max(640px, 100svh);
+  position: relative; isolation: isolate; overflow: clip; color: var(--ink);
+  display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
   padding-block: clamp(6rem, 12.5svh, 8.5rem) max(2.6svh, 1.25rem, env(safe-area-inset-bottom));
 }
 [data-atmosphere='dark-glass'] .stage { --screen: #080c14; }
@@ -19,7 +19,7 @@
 .stage:is([data-scene='orb'], [data-scene='aurora'], [data-scene='lyrics']) .screen::after { opacity: .82; }
 .stage-head { translate: 0 calc(var(--shut) * 5rem); }
 .stage-head p { min-height: 3.2em; margin-top: .7rem; max-width: 78ch; color: var(--secondary); line-height: 1.6; }
-.stage-room { container: room / size; min-height: 280px; }
+.stage-room { container: room / size; min-height: 220px; }
 .stage-foot, .stage-tools { display: flex; align-items: center; justify-content: space-between; gap: .5rem 1.5rem; }
 .stage-foot kbd { font: inherit; font-size: .78em; font-variant-numeric: tabular-nums; opacity: .6; }
 .stage .play-disc { background: var(--ink); color: var(--screen); }

@@ -7,6 +7,7 @@ import { usePlatform } from './data/usePlatform';
 import { useReleaseInfo } from './data/useReleaseInfo';
 import { ZefluxAudioEngine } from './engine/audioSynth';
 import { useCinemaMotion } from './engine/useCinemaMotion';
+import { useSectionSteps } from './engine/useSectionSteps';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './sections/HeroSection';
 import { SCENES, StageSection } from './sections/StageSection';
@@ -39,6 +40,7 @@ export function App() {
     brown: 0.0,
   });
 
+  useSectionSteps();
   const platform = usePlatform();
   const release = useReleaseInfo();
   const t = TRANSLATIONS[locale];
@@ -214,7 +216,7 @@ export function App() {
 
         <FeaturesSection t={t} />
 
-        <BenchmarksSection t={t} />
+        <BenchmarksSection locale={locale} t={t} />
 
         <DownloadSection platform={platform} release={release} t={t} />
       </main>

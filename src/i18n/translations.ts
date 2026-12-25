@@ -50,29 +50,17 @@ const en = {
   },
   features: {
     title: 'Inside', emphasis: 'Zeflux',
-    fullscreen: { title: 'Full-screen playback', body: 'The controls fade out to leave just the film. Move the pointer to preview a frame or change playback speed from 0.5× to 2×.' },
+    pipeline: { title: 'Studio processing', body: 'Zeflux processes audio at 64-bit precision and maps it to each frame using a 2,048-point FFT. Visuals run on Metal, Vulkan or DirectX 12.' },
     island: { title: 'Dynamic Island', body: 'The track, queue and volume drop down from the MacBook notch, over whatever you are doing. Screens without a notch get a floating pill.' },
     queue: { title: 'Your queue first', body: 'Drag your picks into order. Auto-Mix waits until the last track you chose finishes.' },
     inspector: { title: 'Chapters and comments', body: 'Jump to a timestamp, save a thumbnail or read the latest YouTube comments without leaving the player.' },
     vault: { title: 'Private listening', body: 'Account cookies stay in your system keychain. Incognito mode drops account credentials from requests and pauses local history.' },
-    pipeline: { title: 'Studio processing', body: 'Zeflux processes audio at 64-bit precision and maps it to each frame using a 2,048-point FFT. Visuals run on Metal, Vulkan or DirectX 12.' },
   },
   benchmarks: {
     title: 'Playback,', emphasis: 'measured',
-    hardware: 'Apple M1 · 16 GB · macOS', compare: 'Compare with', metric: 'Measurement', report: 'Full report',
-    release: {
-      name: 'vs. Zeflux 0.7.3', ours: 'Zeflux 0.8.0', other: 'Zeflux 0.7.3',
-      labels: [
-        'CPU power, music on the Watch page', 'The same with picture-in-picture open', 'Scrolling 300 videos',
-        'Memory with 300 videos open', 'CPU power, 1080p video',
-      ],
-      note: 'Power is the energy macOS charges to the app each second.',
-    },
-    browser: {
-      name: 'vs. Chrome / Electron', ours: 'Zeflux', other: 'Chrome / Electron',
-      labels: ['Memory during video playback', 'Time to playback', 'macOS installer', 'CPU during playback'],
-      note: 'Audio playback uses 233 MB of memory. At idle, CPU usage falls to 0–0.4%.',
-    },
+    ours: 'Zeflux', theirs: 'Chrome / Electron', metric: 'Measurement', report: 'Full report',
+    labels: ['Memory, 1080p video', 'CPU, music', 'Click to first frame', 'macOS download'],
+    note: 'Measured side by side on an Apple M1 with 16 GB: Zeflux 0.8.1, Chrome 151 and a bare Electron 45 window on YouTube.',
   },
   download: {
     title: 'Take it', emphasis: 'home',
@@ -137,29 +125,17 @@ const vi: TranslationSchema = {
   },
   features: {
     title: 'Bên trong', emphasis: 'Zeflux',
-    fullscreen: { title: 'Phim tràn màn hình', body: 'Các nút điều khiển mờ dần, chỉ còn lại thước phim. Di chuột để xem trước khung hình hoặc đổi tốc độ phát từ 0,5× đến 2×.' },
+    pipeline: { title: 'Xử lý âm thanh', body: 'Zeflux xử lý âm thanh 64 bit và dùng FFT 2.048 điểm để đồng bộ hình ảnh theo từng khung hình qua Metal, Vulkan hoặc DirectX 12.' },
     island: { title: 'Dynamic Island', body: 'Bài đang phát, hàng chờ và âm lượng thả xuống từ tai thỏ MacBook, ngay trên ứng dụng bạn đang dùng. Màn hình không có tai thỏ sẽ hiện một thanh nổi.' },
     queue: { title: 'Ưu tiên bài bạn chọn', body: 'Kéo thả để sắp xếp thứ tự phát. Auto-Mix chỉ bắt đầu khi bạn nghe hết những bài đã chọn.' },
     inspector: { title: 'Chương và bình luận', body: 'Chuyển đến một mốc thời gian, lưu ảnh bìa hoặc đọc bình luận mới nhất trên YouTube ngay trong trình phát.' },
     vault: { title: 'Nghe riêng tư', body: 'Cookie tài khoản nằm trong kho khóa của hệ điều hành. Chế độ ẩn danh bỏ thông tin đăng nhập khỏi yêu cầu và tạm ngừng lưu lịch sử trên máy.' },
-    pipeline: { title: 'Xử lý âm thanh', body: 'Zeflux xử lý âm thanh 64 bit và dùng FFT 2.048 điểm để đồng bộ hình ảnh theo từng khung hình qua Metal, Vulkan hoặc DirectX 12.' },
   },
   benchmarks: {
     title: 'Hiệu năng', emphasis: 'thực tế',
-    hardware: en.benchmarks.hardware, compare: 'So sánh với', metric: 'Chỉ số', report: 'Báo cáo đầy đủ',
-    release: {
-      name: 'So với Zeflux 0.7.3', ours: 'Zeflux 0.8.0', other: 'Zeflux 0.7.3',
-      labels: [
-        'Điện năng CPU khi nghe nhạc ở trang Xem', 'Như trên, mở thêm cửa sổ nổi', 'Cuộn qua 300 video',
-        'Bộ nhớ khi mở 300 video', 'Điện năng CPU khi xem video 1080p',
-      ],
-      note: 'Điện năng là mức năng lượng macOS tính cho ứng dụng mỗi giây.',
-    },
-    browser: {
-      name: 'So với Chrome / Electron', ours: 'Zeflux', other: 'Chrome / Electron',
-      labels: ['Bộ nhớ khi xem video', 'Thời gian bắt đầu phát', 'Bộ cài macOS', 'CPU khi phát'],
-      note: 'Khi nghe nhạc, Zeflux dùng 233 MB bộ nhớ. Khi nghỉ, mức sử dụng CPU giảm còn 0–0,4%.',
-    },
+    ours: 'Zeflux', theirs: 'Chrome / Electron', metric: 'Chỉ số', report: 'Báo cáo đầy đủ',
+    labels: ['Bộ nhớ, video 1080p', 'CPU, nghe nhạc', 'Từ lúc bấm đến khi có hình', 'Bộ tải về cho macOS'],
+    note: 'Đo song song trên Apple M1, 16 GB: Zeflux 0.8.1, Chrome 151 và một cửa sổ Electron 45 chỉ mở YouTube.',
   },
   download: {
     title: 'Tải', emphasis: 'Zeflux',

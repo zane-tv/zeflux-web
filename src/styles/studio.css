@@ -1,4 +1,4 @@
-.equalizer { position: relative; height: clamp(175px, 20vw, 315px); margin: 4rem 1rem 4rem 3rem; font-size: .82rem; color: var(--secondary); font-variant-numeric: tabular-nums; }
+.equalizer { position: relative; height: clamp(130px, 75svh - 20rem, 340px); margin: .6rem 1rem 2.7rem 3rem; font-size: .82rem; color: var(--secondary); font-variant-numeric: tabular-nums; }
 .equalizer svg { width: 100%; height: 100%; position: absolute; inset: 0; color: var(--accent); }
 .eq-rule { position: absolute; width: 100%; height: 1px; background: var(--rule); }
 .eq-rule span { position: absolute; right: calc(100% + 1rem); transform: translateY(-50%); }
@@ -13,20 +13,21 @@
 .eq-band:is(:hover,:focus-within) output { display: block; }
 .preset-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--rule); }
 .reset { min-width: 44px; justify-content: center; }
-.mixer { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.45fr); gap: 4vw; align-items: center; padding-top: 2rem; font-size: .94rem; font-variant-numeric: tabular-nums; }
+.mixer { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.45fr); gap: 4vw; align-items: center; padding-top: clamp(1rem, 3svh, 2rem); font-size: .94rem; font-variant-numeric: tabular-nums; }
 .mixer label > span span, .meter { color: var(--secondary); font-size: .815rem; }
 .mixer input { width: 100%; height: 44px; accent-color: var(--accent); }
 .meter canvas { width: 100%; height: 60px; color: var(--accent); margin-bottom: 8px; }
 @media (max-width: 810px) {
-  .mixer { grid-template-columns: 1fr 1fr; gap: 1rem 2rem; }
-  .equalizer { font-size: .7rem; margin-inline: 2rem .6rem; }
+  .mixer { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem 1.5rem; }
+  .meter { grid-column: 1 / -1; }
+  .meter canvas { height: 40px; margin-bottom: 4px; }
+  .equalizer { height: clamp(108px, 100svh - 33.1rem, 340px); font-size: .7rem; margin-inline: 2rem .6rem; }
   .eq-rule span { right: calc(100% + .7rem); }
 }
 @media (max-width: 540px) {
-  .mixer { grid-template-columns: 1fr; }
-  .mixer label { display: grid; align-items: center; grid-template-columns: 1fr 1.15fr; gap: 1rem; }
-  .mixer label > span { align-items: center; flex-wrap: wrap; gap: .35rem; }
-  .reset span { display: none; }
-  .preset-row { align-items: start; }
+  .mixer { font-size: .82rem; }
+  /* The slider itself shows the level, and Flat does the same as Reset. */
+  .mixer label > span span, .preset-row .reset { display: none; }
+  .preset-row { padding-bottom: .4rem; }
   .preset-row .options { gap: 0 .95rem; }
 }
