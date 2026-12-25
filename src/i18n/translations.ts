@@ -60,7 +60,7 @@ const en = {
     title: 'Playback,', emphasis: 'measured',
     ours: 'Zeflux', theirs: 'Chrome / Electron', metric: 'Measurement', report: 'Full report',
     labels: ['Memory, 1080p video', 'CPU, music', 'Click to first frame', 'macOS download'],
-    note: 'Measured side by side on an Apple M1 with 16 GB: Zeflux 0.8.1, Chrome 151 and a bare Electron 45 window on YouTube.',
+    note: 'Side by side on an Apple M1, 16 GB: Zeflux 0.8.1 without Dynamic Island, Chrome 151 and bare Electron 45 on YouTube.',
   },
   download: {
     title: 'Take it', emphasis: 'home',
@@ -134,8 +134,8 @@ const vi: TranslationSchema = {
   benchmarks: {
     title: 'Hiệu năng', emphasis: 'thực tế',
     ours: 'Zeflux', theirs: 'Chrome / Electron', metric: 'Chỉ số', report: 'Báo cáo đầy đủ',
-    labels: ['Bộ nhớ, video 1080p', 'CPU, nghe nhạc', 'Từ lúc bấm đến khi có hình', 'Bộ tải về cho macOS'],
-    note: 'Đo song song trên Apple M1, 16 GB: Zeflux 0.8.1, Chrome 151 và một cửa sổ Electron 45 chỉ mở YouTube.',
+    labels: ['Bộ nhớ, video 1080p', 'CPU, nghe nhạc', 'Bấm đến khi có hình', 'Bộ tải về cho macOS'],
+    note: 'Đo song song trên Apple M1, 16 GB: Zeflux 0.8.1 tắt Dynamic Island, Chrome 151 và Electron 45 chỉ mở YouTube.',
   },
   download: {
     title: 'Tải', emphasis: 'Zeflux',
