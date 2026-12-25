@@ -41,6 +41,7 @@ export class ShaderRig {
     uRms: { value: 0 },
     uBeat: { value: 0 },
     uMotionScale: { value: 1 },
+    uLift: { value: 0 },
     uQuality: { value: 1 },
     uSpectrumTex: { value: this.spectrum },
   };
@@ -54,7 +55,9 @@ export class ShaderRig {
     this.quad.frustumCulled = false;
   }
 
-  resize(width: number, height: number, scale: number) {
+  /** `lift` is how far above the middle the orb sits, as a share of the shorter side. */
+  resize(width: number, height: number, scale: number, lift: number) {
+    this.uniforms.uLift.value = lift;
     this.renderer.setPixelRatio(scale);
     this.renderer.setSize(width, height, false);
     this.renderer.getDrawingBufferSize(this.uniforms.uResolution.value);

@@ -43,7 +43,7 @@ export function StageSection({
     <section id="stage" className="stage" data-scene={scene} data-parallax>
       <div className="screen" aria-hidden="true">
         <Suspense>
-          {shader.current && <ShaderScene {...sound} id={shader.current} hidden={scene !== shader.current} />}
+          {shader.current && <ShaderScene {...sound} id={shader.current} hidden={scene !== shader.current} room={room} />}
           {(scene === 'ridge' || scene === 'pulse' || scene === 'grille') && (
             <VectorScene {...sound} key={scene} id={scene} room={room} cover={cover} />
           )}

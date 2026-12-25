@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { SceneProps, ShaderId } from '../../types/studio';
 import { assetUrl } from '../../data/zefluxData';
 import { canvasScale, phone, useFrameLoop } from '../useFrameLoop';
@@ -8,8 +8,15 @@ import { type Pointer, ShaderRig } from './shaderRig';
 /** A longer frame than this means the GPU cannot keep up. */
 const SLOW_SEC = phone.matches ? 1 / 22 : 1 / 45;
 
+interface ShaderSceneProps extends SceneProps {
+  id: ShaderId;
+  hidden: boolean;
+  /** The part of the stage that is free of text. */
+  room: RefObject<HTMLElement | null>;
+}
+
 /** `Orb` and `Aurora`. Without WebGL they appear as stills. */
-export default function ShaderScene({ id, hidden, atmosphere, running, listen }: SceneProps & { id: ShaderId; hidden: boolean }) {
+export default function ShaderScene({ id, hidden, room, atmosphere, running, listen }: ShaderSceneProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const rig = useRef<ShaderRig>(null);
   const look = useRef({ ...LOOKS[atmosphere] });
@@ -19,8 +26,11 @@ export default function ShaderScene({ id, hidden, atmosphere, running, listen }:
   const [failed, setFailed] = useState(false);
 
   function resize() {
-    const { clientWidth, clientHeight } = canvas.current!;
-    if (clientWidth) rig.current?.resize(clientWidth, clientHeight, sharpness.current);
+    const { clientWidth: w, clientHeight: h } = canvas.current!;
+    const free = room.current;
+    if (!w || !free) return;
+    const lift = (h / 2 - free.offsetTop - free.offsetHeight / 2) / Math.min(w, h);
+    rig.current?.resize(w, h, sharpness.current, lift);
   }
   function draw(dt: number) {
     slowFrames.current = Math.max(slowFrames.current + (dt > SLOW_SEC ? 1 : -1), 0);
@@ -50,6 +60,7 @@ export default function ShaderScene({ id, hidden, atmosphere, running, listen }:
       redraw.current(0);
     });
     observer.observe(element);
+    if (room.current) observer.observe(room.current);
     function lose() {
       setFailed(true);
     }
@@ -68,7 +79,7 @@ export default function ShaderScene({ id, hidden, atmosphere, running, listen }:
       rig.current?.dispose();
       rig.current = null;
     };
-  }, []);
+  }, [room]);
 
   useEffect(() => {
     if (!running && !hidden) redraw.current(0);

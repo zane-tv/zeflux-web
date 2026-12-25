@@ -137,9 +137,7 @@ void main() {
   float minDim = min(res.x, res.y);
   vec2 p = (fragXY - 0.5 * res) / minDim;
 
-  // Responsive framing: gallery focal pocket on desktop, centered crown on mobile
-  float isWide = sstep(1.10, 1.48, res.x / res.y);
-  vec2 anchor = vec2(mix(0.0, 0.27, isWide), mix(0.14, 0.075, isWide));
+  vec2 anchor = vec2(0.0, uLift);
   vec2 parallax = uMouse * vec2(0.040, 0.028) * uMotionScale;
   vec2 pOrb = p - anchor - parallax * 0.55;
 
