@@ -13,7 +13,6 @@ const en = {
   audioError: 'Audio couldn’t start. Allow sound in your browser and try again.',
   play: 'Listen now', stop: 'Stop audio', close: 'Close', expand: 'Enlarge image',
   motion: { pause: 'Pause motion', resume: 'Resume motion' },
-  upcoming: 'Arrives in the next release.',
   hero: {
     title: 'Sound in', emphasis: 'motion',
     lead: 'YouTube and YouTube Music, together in one native desktop app.',
@@ -62,7 +61,7 @@ const en = {
     title: 'Playback,', emphasis: 'measured',
     hardware: 'Apple M1 · 16 GB · macOS', compare: 'Compare with', metric: 'Measurement', report: 'Full report',
     release: {
-      name: 'vs. Zeflux 0.7.3', ours: 'New version', other: 'Zeflux 0.7.3',
+      name: 'vs. Zeflux 0.7.3', ours: 'Zeflux 0.8.0', other: 'Zeflux 0.7.3',
       labels: [
         'CPU power, music on the Watch page', 'The same with picture-in-picture open', 'Scrolling 300 videos',
         'Memory with 300 videos open', 'CPU power, 1080p video',
@@ -101,7 +100,6 @@ const vi: TranslationSchema = {
   audioError: 'Không thể phát âm thanh. Hãy cho phép trình duyệt phát tiếng rồi thử lại.',
   play: 'Nghe thử', stop: 'Dừng phát', close: 'Đóng', expand: 'Phóng to ảnh',
   motion: { pause: 'Dừng chuyển động', resume: 'Bật chuyển động' },
-  upcoming: 'Có trong bản phát hành tới.',
   hero: {
     title: 'Thanh âm', emphasis: 'chuyển động',
     lead: 'Xem YouTube và nghe YouTube Music trong cùng một ứng dụng trên máy tính.',
@@ -150,7 +148,7 @@ const vi: TranslationSchema = {
     title: 'Hiệu năng', emphasis: 'thực tế',
     hardware: en.benchmarks.hardware, compare: 'So sánh với', metric: 'Chỉ số', report: 'Báo cáo đầy đủ',
     release: {
-      name: 'So với Zeflux 0.7.3', ours: 'Bản mới', other: 'Zeflux 0.7.3',
+      name: 'So với Zeflux 0.7.3', ours: 'Zeflux 0.8.0', other: 'Zeflux 0.7.3',
       labels: [
         'Điện năng CPU khi nghe nhạc ở trang Xem', 'Như trên, mở thêm cửa sổ nổi', 'Cuộn qua 300 video',
         'Bộ nhớ khi mở 300 video', 'Điện năng CPU khi xem video 1080p',

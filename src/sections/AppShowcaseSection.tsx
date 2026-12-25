@@ -7,8 +7,6 @@ import { PreviewImage } from '../components/PreviewImage';
 interface AppShowcaseSectionProps {
   atmosphere: AtmosphereId;
   onAtmosphereChange: (next: AtmosphereId) => void;
-  /** The latest download does not look like the new screens yet. */
-  upcoming: boolean;
   t: TranslationSchema;
 }
 
@@ -21,10 +19,9 @@ const views = {
   settings: 'settings-modal.png',
 } as const;
 type View = keyof typeof views;
-const redesigned: View[] = ['listen', 'lyrics', 'studio'];
 const themes = ['obsidian', 'dark-glass', 'light'] as const;
 
-export function AppShowcaseSection({ atmosphere, onAtmosphereChange, upcoming, t }: AppShowcaseSectionProps) {
+export function AppShowcaseSection({ atmosphere, onAtmosphereChange, t }: AppShowcaseSectionProps) {
   const [view, setView] = useState<View>('watch');
   const file = views[view] ?? `watch-${atmosphere}.png`;
 
@@ -46,7 +43,6 @@ export function AppShowcaseSection({ atmosphere, onAtmosphereChange, upcoming, t
           <button key={id} aria-pressed={view === id} onClick={() => setView(id)}>{t.showcase.views[id]}</button>
         ))}
       </div>
-      {upcoming && <p className="gallery-note">{redesigned.includes(view) && t.upcoming}</p>}
     </section>
   );
 }

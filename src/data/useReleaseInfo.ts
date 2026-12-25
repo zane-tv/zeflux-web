@@ -18,12 +18,6 @@ export interface ReleaseInfo {
   isLiveApi: boolean;
 }
 
-/** Whether a release has Ridge, Grille and the redrawn Pulse and Lyrics, which came after v0.7.3. */
-export function carriesNewScenes(version: string): boolean {
-  const [major = 0, minor = 0, patch = 0] = (version.match(/\d+/g) ?? []).map(Number);
-  return major > 0 || minor > 7 || (minor === 7 && patch > 3);
-}
-
 function buildFallbackAssets(version: string): ReleaseAssets {
   const cleanVer = version.startsWith('v') ? version : `v${version}`;
   const numVer = cleanVer.replace(/^v/, '');

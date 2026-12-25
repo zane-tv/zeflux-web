@@ -23,14 +23,12 @@ interface StageSectionProps extends SceneProps {
   onToggleMotion: () => void;
   isSoundLive: boolean;
   onToggleSound: () => void;
-  /** The latest download does not have the new scenes yet. */
-  upcoming: boolean;
   t: TranslationSchema;
 }
 
 export function StageSection({
   scene, onSceneChange, touring, onTour, atmosphere, running, onToggleMotion,
-  listen, isSoundLive, onToggleSound, upcoming, t,
+  listen, isSoundLive, onToggleSound, t,
 }: StageSectionProps) {
   const room = useRef<HTMLDivElement>(null);
   // Once open, the shaders keep their WebGL context while other scenes are on.
@@ -52,7 +50,7 @@ export function StageSection({
       </div>
       <div className="wrap stage-head">
         <SectionTitle copy={text} />
-        <p>{text.notes[scene]}{upcoming && scene !== 'orb' && scene !== 'aurora' && <small>{t.upcoming}</small>}</p>
+        <p>{text.notes[scene]}</p>
       </div>
       <div className="stage-room" ref={room}>
         {scene === 'lyrics' && (

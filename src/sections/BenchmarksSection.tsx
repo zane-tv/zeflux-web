@@ -22,7 +22,7 @@ const measurements = {
 } as const;
 const groups = ['release', 'browser'] as const;
 
-export function BenchmarksSection({ upcoming, t }: { upcoming: boolean; t: TranslationSchema }) {
+export function BenchmarksSection({ t }: { t: TranslationSchema }) {
   const [group, setGroup] = useState<typeof groups[number]>('release');
   const [selected, setSelected] = useState(0);
   const text = t.benchmarks;
@@ -60,7 +60,7 @@ export function BenchmarksSection({ upcoming, t }: { upcoming: boolean; t: Trans
           ))}
         </div>
         <div className="measurement-notes">
-          <p>{text.hardware} · {note}{group === 'release' && upcoming && ` ${t.upcoming}`}</p>
+          <p>{text.hardware} · {note}</p>
           <a href={`${REPO_URL}/blob/main/BENCHMARK.md`}>{text.report} <ArrowUpRight size={15} /></a>
         </div>
       </div>

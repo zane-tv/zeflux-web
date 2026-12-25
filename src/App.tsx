@@ -4,7 +4,7 @@ import { createEmptyAudioFrame } from './types/studio';
 import { TRANSLATIONS } from './i18n/translations';
 import { EQ_PRESETS } from './data/zefluxData';
 import { usePlatform } from './data/usePlatform';
-import { carriesNewScenes, useReleaseInfo } from './data/useReleaseInfo';
+import { useReleaseInfo } from './data/useReleaseInfo';
 import { ZefluxAudioEngine } from './engine/audioSynth';
 import { useCinemaMotion } from './engine/useCinemaMotion';
 import { Navbar } from './components/Navbar';
@@ -41,7 +41,6 @@ export function App() {
 
   const platform = usePlatform();
   const release = useReleaseInfo();
-  const upcoming = !carriesNewScenes(release.version);
   const t = TRANSLATIONS[locale];
 
   const audioFrameRef = useRef<LiveAudioFrame>(createEmptyAudioFrame());
@@ -191,14 +190,12 @@ export function App() {
           listen={listen}
           isSoundLive={isSoundLive}
           onToggleSound={handleToggleSound}
-          upcoming={upcoming}
           t={t}
         />
 
         <AppShowcaseSection
           atmosphere={atmosphere}
           onAtmosphereChange={setAtmosphere}
-          upcoming={upcoming}
           t={t}
         />
 
@@ -217,7 +214,7 @@ export function App() {
 
         <FeaturesSection t={t} />
 
-        <BenchmarksSection upcoming={upcoming} t={t} />
+        <BenchmarksSection t={t} />
 
         <DownloadSection platform={platform} release={release} t={t} />
       </main>
